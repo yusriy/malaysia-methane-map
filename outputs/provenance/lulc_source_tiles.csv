@@ -1,0 +1,9 @@
+tile_id,local_file,source_url,local_bytes,remote_content_length,remote_etag,byte_match
+47M,data/Sentinel-2 LULC 2024/47M_20240101-20241231.tif,https://s3.us-west-2.amazonaws.com/io-10m-annual-lulc/47M_2024.tif,42918139,42918139,"""dc8cfe72ce24268ac89bae88db33ddc9-6""",TRUE
+47N,data/Sentinel-2 LULC 2024/47N_20240101-20241231.tif,https://s3.us-west-2.amazonaws.com/io-10m-annual-lulc/47N_2024.tif,110883482,110883482,"""91151e67951fa81ec4b04c1a4a2bc569-14""",TRUE
+48M,data/Sentinel-2 LULC 2024/48M_20240101-20241231.tif,https://s3.us-west-2.amazonaws.com/io-10m-annual-lulc/48M_2024.tif,121643198,121643198,"""836017159d1a457d8e5bca4d78de2b2c-15""",TRUE
+48N,data/Sentinel-2 LULC 2024/48N_20240101-20241231.tif,https://s3.us-west-2.amazonaws.com/io-10m-annual-lulc/48N_2024.tif,61605855,61605855,"""7ec4b63ccbb4386faa5afd58c6ceeebc-8""",TRUE
+49M,data/Sentinel-2 LULC 2024/49M_20240101-20241231.tif,https://s3.us-west-2.amazonaws.com/io-10m-annual-lulc/49M_2024.tif,105839638,105839638,"""5e9f62c20d1f508520544da9b1d40fe1-13""",TRUE
+49N,data/Sentinel-2 LULC 2024/49N_20240101-20241231.tif,https://s3.us-west-2.amazonaws.com/io-10m-annual-lulc/49N_2024.tif,60812115,60812115,"""b6d45062913065bf786bd61043b0e845-8""",TRUE
+50M,data/Sentinel-2 LULC 2024/50M_20240101-20241231.tif,https://s3.us-west-2.amazonaws.com/io-10m-annual-lulc/50M_2024.tif,83477480,83477480,"""85913246010695b93975004a59ff679d-10""",TRUE
+50N,data/Sentinel-2 LULC 2024/50N_20240101-20241231.tif,https://s3.us-west-2.amazonaws.com/io-10m-annual-lulc/50N_2024.tif,67577657,67577657,"""3805f973c9baf7ed02dbfae25840fe1a-9""",TRUE

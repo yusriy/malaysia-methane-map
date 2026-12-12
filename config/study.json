@@ -1,0 +1,115 @@
+{
+  "study": {
+    "name": "Malaysia methane map 2024",
+    "crs": "EPSG:4326",
+    "bbox": {
+      "west": 99.5,
+      "south": 0.8,
+      "east": 119.5,
+      "north": 7.5
+    },
+    "grid_resolution_degrees": 0.05,
+    "seasons": [
+      {"name": "NEM", "start": "2023-11-11", "end_exclusive": "2024-03-29"},
+      {"name": "TRANS1", "start": "2024-03-29", "end_exclusive": "2024-05-17"},
+      {"name": "SWM", "start": "2024-05-17", "end_exclusive": "2024-09-24"},
+      {"name": "TRANS2", "start": "2024-09-24", "end_exclusive": "2024-11-05"}
+    ]
+  },
+  "paths": {
+    "raw": "data/raw",
+    "interim": "data/interim",
+    "processed": "data/processed",
+    "outputs": "outputs",
+    "temp": "tmp/terra"
+  },
+  "processing": {
+    "mode": "corrected",
+    "season_date_policy": "start_inclusive_end_exclusive",
+    "deduplicate_era5_dates": true,
+    "plot_dpi": 300,
+    "plot_width_in": 12,
+    "plot_height_in": 7.5
+  },
+  "tropomi": {
+    "source": "NASA GES DISC",
+    "short_name": "S5P_L2__CH4____HiR",
+    "version": "2",
+    "collection_concept_id": "C2087216530-GES_DISC",
+    "procurement_bbox": {
+      "west": 99.0,
+      "south": 0.0,
+      "east": 120.0,
+      "north": 8.0
+    },
+    "xch4_variable": "methane_mixing_ratio_bias_corrected",
+    "xch4_variable_status": "Recommended by the product team and strongly supported by comparison with TIDBRepo: 20,885 observations share coordinates, timestamps and QA, but the XCH4 values differ systematically. The original extraction script remains the final confirmation.",
+    "qa_variable": "qa_value",
+    "qa_min_exclusive": 0.5,
+    "download_guard_gib": 10
+  },
+  "era5": {
+    "dataset": "reanalysis-era5-single-levels",
+    "product_type": "reanalysis",
+    "area_order": ["north", "west", "south", "east"],
+    "grid_degrees": 0.25,
+    "data_format": "grib",
+    "download_format": "unarchived",
+    "hours": ["00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"],
+    "variables": [
+      "10m_u_component_of_wind",
+      "10m_v_component_of_wind",
+      "2m_temperature",
+      "surface_pressure",
+      "total_precipitation",
+      "total_cloud_cover",
+      "volumetric_soil_water_layer_1",
+      "boundary_layer_height"
+    ],
+    "chunks": [
+      {"name": "NEM_part1", "start": "2023-11-01", "end_exclusive": "2024-01-01", "area": [10, 92, -1, 180], "daily_file": "ERA5 Data NEM2024_DAILY.nc"},
+      {"name": "NEM_part2", "start": "2024-01-01", "end_exclusive": "2024-04-01", "area": [10, 95, -1, 120], "daily_file": "ERA5 Data NEM2024 2_DAILY.nc"},
+      {"name": "TRANS1", "start": "2024-03-01", "end_exclusive": "2024-06-01", "area": [10, 95, -1, 120], "daily_file": "ERA5 Data TRANS2024 Phase 1 _DAILY.nc"},
+      {"name": "SWM_part1", "start": "2024-05-01", "end_exclusive": "2024-07-01", "area": [10, 95, -1, 120], "daily_file": "ERA5 Data SWM2024_DAILY.nc"},
+      {"name": "SWM_part2", "start": "2024-07-01", "end_exclusive": "2024-10-01", "area": [10, 95, -1, 120], "daily_file": "ERA5 Data SWM2024 2_DAILY.nc"},
+      {"name": "TRANS2", "start": "2024-09-01", "end_exclusive": "2024-12-01", "area": [10, 95, -1, 120], "daily_file": "ERA5 Data TRANS2024 Phase 2_DAILY.nc"}
+    ],
+    "daily_processing": {
+      "daily_mean": ["10U", "10V", "2T", "SP", "TCC", "SWVL1", "BLH"],
+      "daily_sum": ["TP"],
+      "unit_conversions": {
+        "2T": "kelvin minus 273.15 to degrees Celsius",
+        "SP": "pascal divided by 100 to hectopascal",
+        "TP": "metre multiplied by 1000 to millimetre"
+      }
+    },
+    "cfgrib_variable_map": {
+      "10U": "u10",
+      "10V": "v10",
+      "2T": "t2m",
+      "SP": "sp",
+      "TP": "tp",
+      "TCC": "tcc",
+      "SWVL1": "swvl1",
+      "BLH": "blh"
+    },
+    "reconstruction_status": "High-confidence inference from GRIB-derived CRS, variable short names, layer counts, overlapping identical daily layers, and value ranges. The original CDS request receipt and preprocessing script are still preferred evidence."
+  },
+  "modis": {
+    "product": "MCD12Q1",
+    "version": "061",
+    "collection_concept_id": "C2484079608-LPCLOUD",
+    "year": 2024,
+    "subdataset": "LC_Type1",
+    "supplied_mosaic_bbox": {"west": 90, "south": -10, "east": 132, "north": 10},
+    "exact_supplied_tile_ids": ["h27v08", "h27v09", "h28v08", "h28v09", "h29v08", "h29v09", "h30v08", "h30v09"],
+    "minimal_tile_ids_for_master_grid": ["h27v08", "h28v08", "h29v08"]
+  },
+  "sentinel2_lulc": {
+    "product": "Impact Observatory 10m Annual Land Use Land Cover (9-class)",
+    "year": 2024,
+    "access_mode": "local",
+    "base_url": "https://s3.us-west-2.amazonaws.com/io-10m-annual-lulc",
+    "tile_ids": ["47M", "47N", "48M", "48N", "49M", "49N", "50M", "50N"]
+  }
+}

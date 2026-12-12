@@ -1,0 +1,29 @@
+.DS_Store
+.venv/
+.Rhistory
+.RData
+Rplots.pdf
+.Rproj.user/
+__pycache__/
+*.py[cod]
+
+# Raw, supplied, interim and generated data never belong in Git.
+data/**
+!data/README.md
+!data/raw/
+!data/raw/.gitkeep
+!data/interim/
+!data/interim/.gitkeep
+!data/processed/
+!data/processed/.gitkeep
+
+tmp/
+
+# Keep small, curated provenance records; ignore mutable/generated outputs.
+outputs/**
+!outputs/metadata/
+!outputs/metadata/download_plan.csv
+!outputs/provenance/
+!outputs/provenance/*.csv
+!outputs/figures/
+!outputs/figures/README.md

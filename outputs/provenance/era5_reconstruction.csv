@@ -1,0 +1,7 @@
+chunk,inferred_start,inferred_end_exclusive,inferred_area_north_west_south_east,daily_layers,local_file,local_bytes,source_dataset,confidence
+NEM_part1,2023-11-01,2024-01-01,10|92|-1|180,61,data/ERA5 Data/ERA5 Data NEM2024_DAILY.nc,31038470,reanalysis-era5-single-levels,high-confidence reconstruction; original CDS receipt not present
+NEM_part2,2024-01-01,2024-04-01,10|95|-1|120,91,data/ERA5 Data/ERA5 Data NEM2024 2_DAILY.nc,13265247,reanalysis-era5-single-levels,high-confidence reconstruction; original CDS receipt not present
+TRANS1,2024-03-01,2024-06-01,10|95|-1|120,92,data/ERA5 Data/ERA5 Data TRANS2024 Phase 1 _DAILY.nc,13410687,reanalysis-era5-single-levels,high-confidence reconstruction; original CDS receipt not present
+SWM_part1,2024-05-01,2024-07-01,10|95|-1|120,61,data/ERA5 Data/ERA5 Data SWM2024_DAILY.nc,8899999,reanalysis-era5-single-levels,high-confidence reconstruction; original CDS receipt not present
+SWM_part2,2024-07-01,2024-10-01,10|95|-1|120,92,data/ERA5 Data/ERA5 Data SWM2024 2_DAILY.nc,13410687,reanalysis-era5-single-levels,high-confidence reconstruction; original CDS receipt not present
+TRANS2,2024-09-01,2024-12-01,10|95|-1|120,91,data/ERA5 Data/ERA5 Data TRANS2024 Phase 2_DAILY.nc,13265247,reanalysis-era5-single-levels,high-confidence reconstruction; original CDS receipt not present

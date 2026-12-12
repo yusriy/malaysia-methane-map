@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Stream four TROPOMI variables and write filtered CSVs; requires --execute."""
+
+import argparse
+import csv
+import datetime as dt
+import json
+import pathlib
+import re
+
+
+def season_name(value, seasons):
+    observed = dt.date.fromisoformat(value)
+    for season in seasons:
+        if dt.date.fromisoformat(season["start"]) <= observed < dt.date.fromisoformat(season["end_exclusive"]):
+            return season["name"]
+    return None
+
+
+def granule_name(result, handle):
+    try:
+        return result["umm"]["GranuleUR"]
+    except (KeyError, TypeError):
+        return pathlib.Path(getattr(handle, "path", "unknown.nc")).name
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", default="config/study.json")
+    parser.add_argument(
+        "--manifest", default="outputs/provenance/tropomi_source_granules.csv",
+        help="Exact source manifest; used when the file exists",
+    )
+    parser.add_argument("--execute", action="store_true")
+    args = parser.parse_args()
+    if not args.execute:
+        print("PLAN ONLY: this command would transfer selected array chunks. Run plan_downloads.py first, then add --execute.")
+        return
+
+    try:
+        import earthaccess
+        import numpy as np
+        import pandas as pd
+        import xarray as xr
+    except ImportError as error:
+        raise SystemExit("Install requirements-download.txt before using --execute") from error
+
+    config_path = pathlib.Path(args.config).resolve()
+    project_dir = config_path.parent.parent
+    config = json.loads(config_path.read_text())
+    seasons = config["study"]["seasons"]
+    first_day = min(x["start"] for x in seasons)
+    last_day = (
+        dt.date.fromisoformat(max(x["end_exclusive"] for x in seasons)) - dt.timedelta(days=1)
+    ).isoformat()
+    product = config["tropomi"]
+    b = product.get("procurement_bbox", config["study"]["bbox"])
+    destination = project_dir / config["paths"]["interim"] / "tropomi_csv"
+    destination.mkdir(parents=True, exist_ok=True)
+    outputs = {
+        x["name"]: destination / f"TROPOMI_XCH4_{x['name']}_Malaysia_Only.csv"
+        for x in seasons
+    }
+    for output in outputs.values():
+        output.unlink(missing_ok=True)
+
+    earthaccess.login()
+    results = earthaccess.search_data(
+        short_name=product["short_name"],
+        version=product["version"],
+        bounding_box=(b["west"], b["south"], b["east"], b["north"]),
+        temporal=(first_day, last_day),
+    )
+    manifest_path = project_dir / args.manifest
+    if manifest_path.exists():
+        with manifest_path.open(newline="") as handle:
+            exact_ids = {row["producer_granule_id"] for row in csv.DictReader(handle)}
+        results = [result for result in results if result["umm"]["GranuleUR"] in exact_ids]
+        found = {result["umm"]["GranuleUR"] for result in results}
+        missing = exact_ids - found
+        if missing:
+            raise RuntimeError(f"Catalogue did not return {len(missing)} manifest granule(s)")
+        print(f"Using exact manifest: {len(results)} granules")
+    handles = earthaccess.open(results)
+    counts = {name: 0 for name in outputs}
+    variables = ["longitude", "latitude", product["xch4_variable"], product["qa_variable"]]
+
+    for result, handle in zip(results, handles):
+        name = granule_name(result, handle)
+        match = re.search(r"CH4____(\d{8})T", name)
+        if not match:
+            raise RuntimeError(f"Cannot parse acquisition date from {name}")
+        date = dt.datetime.strptime(match.group(1), "%Y%m%d").date().isoformat()
+        season = season_name(date, seasons)
+        if season is None:
+            continue
+        with xr.open_dataset(handle, group="PRODUCT", engine="h5netcdf") as dataset:
+            missing = [x for x in variables if x not in dataset]
+            if missing:
+                raise RuntimeError(f"Missing {missing} in {name}")
+            lon, lat, xch4, qa = [np.asarray(dataset[x].values).ravel() for x in variables]
+        keep = (
+            np.isfinite(lon) & np.isfinite(lat) & np.isfinite(xch4) & np.isfinite(qa)
+            & (lon >= b["west"]) & (lon <= b["east"])
+            & (lat >= b["south"]) & (lat <= b["north"])
+            & (qa > product["qa_min_exclusive"])
+        )
+        if not keep.any():
+            continue
+        frame = pd.DataFrame(
+            {
+                "lon": lon[keep], "lat": lat[keep], "xch4_ppb": xch4[keep],
+                "qa_value": qa[keep], "acquisition_date": date, "source_file": name,
+            }
+        )
+        output = outputs[season]
+        frame.to_csv(output, mode="a", header=not output.exists(), index=False)
+        counts[season] += len(frame)
+    print(json.dumps(counts, indent=2))
+
+
+if __name__ == "__main__":
+    main()
