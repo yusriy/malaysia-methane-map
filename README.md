@@ -14,6 +14,8 @@ Large transfers are deliberately disabled by default. Every acquisition program 
 
 Read [SOURCE_PROVENANCE.md](SOURCE_PROVENANCE.md) for the evidence and [REPRODUCIBLE_WORKFLOW.md](REPRODUCIBLE_WORKFLOW.md) for the methodological discussion.
 
+For the exact no-download-first procurement commands, read [DATA_ACQUISITION.md](DATA_ACQUISITION.md).
+
 ## Workflow
 
 ```mermaid
@@ -35,7 +37,8 @@ The metadata plan current on 12 December 2026 gives:
 | Input | Full-transfer indication | Recommended route |
 |---|---:|---|
 | Exact 324 TROPOMI orbit files | approximately 20.70 GiB | stream four arrays and retain filtered rows only |
-| ERA5 reconstructed hourly requests | approximately 2.08 GiB uncompressed-value estimate | monthly GRIB requests, then daily aggregation |
+| ERA5 corrected exact-season requests | approximately 1.17 GiB uncompressed-value estimate | monthly GRIB requests, then daily aggregation |
+| ERA5 reconstructed legacy requests | approximately 2.08 GiB uncompressed-value estimate | comparison only; includes anomalous broad NEM extent |
 | MODIS three-tile analysis footprint | 11.26 MiB | download locally |
 | MODIS eight-tile legacy footprint | 29.69 MiB | only for the original broad mosaic |
 | Annual 10 m LULC, eight COGs | 654,757,564 bytes / 0.610 GiB | remote range reads or one local download |
@@ -82,6 +85,13 @@ It converts the workbooks, grids XCH4 and writes:
 
 ## Route B — acquire everything from the authoritative sources
 
+The consolidated entry point is plan-only unless one dataset is explicitly selected for execution:
+
+```bash
+python3 scripts/acquire_authoritative.py --profile observed
+python3 scripts/acquire_authoritative.py --profile gapfill
+```
+
 ### 1. NASA credentials
 
 Create an [Earthdata Login](https://urs.earthdata.nasa.gov/), authorize GES DISC and LP DAAC applications, and test authentication when prompted by `earthaccess`.
@@ -120,7 +130,7 @@ Render all 16 monthly requests without submitting them:
 make era5-plan
 ```
 
-Review `outputs/metadata/era5_request_plan.jsonl`. In particular, Zarifah's recovered `NEM_part1` area extends anomalously to 180°E. The configuration preserves it as provenance; for a corrected efficient rerun, change that area from `[10, 92, -1, 180]` to `[10, 95, -1, 120]` before downloading.
+Review `outputs/metadata/era5_request_plan.jsonl`. The default plan uses corrected mode: exact seasonal dates and `[10, 95, -1, 120]`. Use `make era5-legacy-plan` only to inspect the recovered six legacy chunks, including Zarifah's anomalous `NEM_part1` extent to 180°E.
 
 Submit the requests only after review:
 
@@ -196,7 +206,7 @@ The NASA granule manifest remains the primary procurement record.
 config/study.json                         frozen study and product settings
 data/raw/                                 downloaded source products; ignored by Git
 data/interim/tropomi_csv/                 filtered point observations
-data/interim/era5_daily/                  date-bearing daily meteorology
+data/interim/era5_daily/<MODE>/           date-bearing daily meteorology
 data/processed/                           harmonised GeoTIFFs
 outputs/figures/                          PNG/PDF seasonal map
 outputs/metadata/download_plan.csv        storage gate

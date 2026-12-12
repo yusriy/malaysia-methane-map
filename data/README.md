@@ -6,12 +6,12 @@ No research data are committed to Git. The acquisition scripts populate this dir
 data/
 ├── raw/
 │   ├── tropomi/                 optional complete S5P orbit files
-│   ├── era5_hourly/<CHUNK>/     monthly ERA5 GRIB files
+│   ├── era5_hourly/<MODE>/<CHUNK>/ monthly ERA5 GRIB files
 │   ├── modis/                   MCD12Q1.061 HDF tiles
 │   └── sentinel2_lulc/          Impact Observatory annual COGs
 ├── interim/
 │   ├── tropomi_csv/             filtered point observations
-│   └── era5_daily/<CHUNK>/      daily NetCDF files
+│   └── era5_daily/<MODE>/<CHUNK>/ daily NetCDF files
 └── processed/                   harmonised 0.05-degree GeoTIFFs
 ```
 

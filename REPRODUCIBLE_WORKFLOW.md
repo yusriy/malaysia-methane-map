@@ -78,34 +78,36 @@ If exact numerical replication is essential, compare the newly generated filtere
 Downloading the 324 exact source orbits would use approximately 20.70 GiB. The HTTPS/S3 links are already listed in `outputs/provenance/tropomi_source_granules.csv`; do not search a mutable catalogue again for a strict replication. Full local NetCDFs can be filtered with:
 
 ```bash
+python3 scripts/download_tropomi_granules.py
+python3 scripts/download_tropomi_granules.py --execute --accept-large-download
 Rscript r/01_extract_tropomi.R config/study.json data/raw/tropomi
 ```
 
 ## 4. ERA5 procurement
 
-The request renderer now contains the recovered dataset, eight variables, all 24 UTC hours, six chunks, 0.25° grid and source areas. Render every request without submitting a job:
+The request renderer contains the recovered dataset, eight variables, all 24 UTC hours, 0.25° grid and source areas. Corrected mode uses the exact four seasonal intervals and the reviewed regional area. Render every request without submitting a job:
 
 ```bash
-python3 scripts/download_era5.py --config config/study.json > outputs/metadata/era5_request_plan.jsonl
+python3 scripts/download_era5.py --config config/study.json --mode corrected > outputs/metadata/era5_request_plan.jsonl
 ```
 
-Review the output, especially `NEM_part1`, whose recovered area reaches 180°E. A corrected acquisition can safely change that chunk to `[10, 95, -1, 120]`; a legacy reconstruction should preserve `[10, 92, -1, 180]` and explain it.
+For a legacy reconstruction, add `--mode legacy`. Review that output especially carefully: recovered `NEM_part1` reaches 180°E, whereas corrected mode uses `[10, 95, -1, 120]`.
 
 Only when the request and CDS estimate are accepted:
 
 ```bash
-python3 scripts/download_era5.py --config config/study.json --execute
+python3 scripts/download_era5.py --config config/study.json --mode corrected --execute
 ```
 
-Monthly GRIB files will be written under `data/raw/era5_hourly/<CHUNK>/`. Derive UTC daily means for `10U`, `10V`, `2T`, `SP`, `TCC`, `SWVL1` and `BLH`, and UTC daily sums for `TP`; then apply the unit conversions in `config/study.json`. Keep the original hourly GRIB, daily-processing command/script, CDS request JSON and CDS job receipts together.
+Monthly GRIB files will be written under `data/raw/era5_hourly/<MODE>/<CHUNK>/`. Derive UTC daily means for `10U`, `10V`, `2T`, `SP`, `TCC`, `SWVL1` and `BLH`, and UTC daily sums for `TP`; then apply the unit conversions in `config/study.json`. Keep the original hourly GRIB, daily-processing command/script, CDS request JSON and CDS job receipts together.
 
 The repository implements that conversion:
 
 ```bash
-python3 scripts/prepare_era5_daily.py --config config/study.json
+python3 scripts/prepare_era5_daily.py --config config/study.json --mode corrected
 ```
 
-It writes date-bearing, compressed NetCDF files under `data/interim/era5_daily/<CHUNK>/`.
+It writes date-bearing, compressed NetCDF files under `data/interim/era5_daily/<MODE>/<CHUNK>/`.
 
 For the corrected analysis, select daily layers using the four start-inclusive/end-exclusive intervals in the config before calculating seasonal means. Do not average chunk means.
 

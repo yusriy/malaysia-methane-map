@@ -33,6 +33,7 @@
   },
   "tropomi": {
     "source": "NASA GES DISC",
+    "landing_page": "https://cmr.earthdata.nasa.gov/search/concepts/C2087216530-GES_DISC.html",
     "short_name": "S5P_L2__CH4____HiR",
     "version": "2",
     "collection_concept_id": "C2087216530-GES_DISC",
@@ -49,6 +50,8 @@
     "download_guard_gib": 10
   },
   "era5": {
+    "source": "Copernicus Climate Data Store",
+    "landing_page": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels",
     "dataset": "reanalysis-era5-single-levels",
     "product_type": "reanalysis",
     "area_order": ["north", "west", "south", "east"],
@@ -66,6 +69,7 @@
       "volumetric_soil_water_layer_1",
       "boundary_layer_height"
     ],
+    "corrected_area": [10, 95, -1, 120],
     "chunks": [
       {"name": "NEM_part1", "start": "2023-11-01", "end_exclusive": "2024-01-01", "area": [10, 92, -1, 180], "daily_file": "ERA5 Data NEM2024_DAILY.nc"},
       {"name": "NEM_part2", "start": "2024-01-01", "end_exclusive": "2024-04-01", "area": [10, 95, -1, 120], "daily_file": "ERA5 Data NEM2024 2_DAILY.nc"},
@@ -96,6 +100,8 @@
     "reconstruction_status": "High-confidence inference from GRIB-derived CRS, variable short names, layer counts, overlapping identical daily layers, and value ranges. The original CDS request receipt and preprocessing script are still preferred evidence."
   },
   "modis": {
+    "source": "NASA LP DAAC",
+    "landing_page": "https://lpdaac.usgs.gov/products/mcd12q1v061/",
     "product": "MCD12Q1",
     "version": "061",
     "collection_concept_id": "C2484079608-LPCLOUD",
@@ -106,6 +112,8 @@
     "minimal_tile_ids_for_master_grid": ["h27v08", "h28v08", "h29v08"]
   },
   "sentinel2_lulc": {
+    "source": "Impact Observatory / Esri via the AWS Open Data Registry",
+    "landing_page": "https://registry.opendata.aws/io-lulc/",
     "product": "Impact Observatory 10m Annual Land Use Land Cover (9-class)",
     "year": 2024,
     "access_mode": "local",

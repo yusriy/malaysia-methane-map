@@ -81,10 +81,21 @@ def main():
     rows = []
     details = {"generated_utc": dt.datetime.now(dt.timezone.utc).isoformat(), "datasets": {}}
 
-    tropomi = cmr_granules(
+    tropomi_catalog = cmr_granules(
         config["tropomi"]["collection_concept_id"], tropomi_bbox, all_start, all_end
     )
-    details["datasets"]["tropomi"] = tropomi
+    manifest_path = project_dir / "outputs/provenance/tropomi_source_granules.csv"
+    if manifest_path.exists():
+        with manifest_path.open(newline="") as handle:
+            exact_ids = {row["producer_granule_id"] for row in csv.DictReader(handle)}
+        tropomi = [item for item in tropomi_catalog if item.get("producer_granule_id") in exact_ids]
+        missing_ids = exact_ids - {item.get("producer_granule_id") for item in tropomi}
+        if missing_ids:
+            raise RuntimeError(f"CMR did not return {len(missing_ids)} exact TROPOMI manifest granule(s)")
+    else:
+        tropomi = tropomi_catalog
+    details["datasets"]["tropomi_catalog"] = tropomi_catalog
+    details["datasets"]["tropomi_exact_selection"] = tropomi
     for season in seasons:
         selected = [x for x in tropomi if date_in_season(x["time_start"], season)]
         rows.append(
@@ -164,27 +175,44 @@ def main():
     )
 
     era5_cfg = config["era5"]
-    era5_floor_bytes = 0
-    total_fields = 0
-    for chunk in era5_cfg["chunks"]:
-        days = (dt.date.fromisoformat(chunk["end_exclusive"]) - dt.date.fromisoformat(chunk["start"])).days
-        north, west, south, east = chunk["area"]
-        nlon = int(round((east - west) / era5_cfg["grid_degrees"])) + 1
-        nlat = int(round((north - south) / era5_cfg["grid_degrees"])) + 1
-        fields = days * len(era5_cfg["hours"]) * len(era5_cfg["variables"])
-        era5_floor_bytes += nlon * nlat * fields * 4
-        total_fields += fields
-    rows.append(
+    corrected_chunks = [
         {
-            "dataset": "ERA5 hourly source fields",
-            "segment": "six reconstructed request chunks",
-            "items": total_fields,
-            "estimated_gib": f"{era5_floor_bytes / 1024**3:.3f}",
-            "exact_bytes": "",
-            "status": "RECONSTRUCTED_REQUEST",
-            "note": "Uncompressed float32 upper-style estimate before GRIB compression; review the anomalously broad NEM_part1 area.",
+            "start": season["start"], "end_exclusive": season["end_exclusive"],
+            "area": era5_cfg["corrected_area"],
         }
-    )
+        for season in seasons
+    ]
+    for label, chunks, status, note in (
+        (
+            "corrected exact-season requests", corrected_chunks, "CORRECTED_REQUEST",
+            "Recommended route; exact seasonal days and reviewed regional area.",
+        ),
+        (
+            "six reconstructed legacy chunks", era5_cfg["chunks"], "RECONSTRUCTED_REQUEST",
+            "Legacy comparison only; includes the anomalously broad NEM_part1 area.",
+        ),
+    ):
+        estimate_bytes = 0
+        total_fields = 0
+        for chunk in chunks:
+            days = (dt.date.fromisoformat(chunk["end_exclusive"]) - dt.date.fromisoformat(chunk["start"])).days
+            north, west, south, east = chunk["area"]
+            nlon = int(round((east - west) / era5_cfg["grid_degrees"])) + 1
+            nlat = int(round((north - south) / era5_cfg["grid_degrees"])) + 1
+            fields = days * len(era5_cfg["hours"]) * len(era5_cfg["variables"])
+            estimate_bytes += nlon * nlat * fields * 4
+            total_fields += fields
+        rows.append(
+            {
+                "dataset": "ERA5 hourly source fields",
+                "segment": label,
+                "items": total_fields,
+                "estimated_gib": f"{estimate_bytes / 1024**3:.3f}",
+                "exact_bytes": "",
+                "status": status,
+                "note": f"Uncompressed float32 estimate before GRIB compression. {note}",
+            }
+        )
 
     csv_path = output_dir / "download_plan.csv"
     with csv_path.open("w", newline="") as handle:

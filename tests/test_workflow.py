@@ -28,7 +28,34 @@ class WorkflowTests(unittest.TestCase):
         )
         requests = [json.loads(line) for line in result.stdout.splitlines()]
         self.assertEqual(len(requests), 16)
+        self.assertTrue(all(item["mode"] == "corrected" for item in requests))
+        self.assertTrue(all(item["request"]["area"] == [10, 95, -1, 120] for item in requests))
         self.assertIn("PLAN ONLY", result.stderr)
+
+    def test_era5_legacy_plan_preserves_recovered_anomaly(self):
+        result = subprocess.run(
+            [sys.executable, "scripts/download_era5.py", "--mode", "legacy"],
+            cwd=PROJECT, text=True, capture_output=True, check=True,
+        )
+        requests = [json.loads(line) for line in result.stdout.splitlines()]
+        self.assertEqual(len(requests), 16)
+        self.assertTrue(any(item["request"]["area"] == [10, 92, -1, 180] for item in requests))
+
+    def test_full_tropomi_downloader_is_guarded(self):
+        result = subprocess.run(
+            [sys.executable, "scripts/download_tropomi_granules.py"], cwd=PROJECT,
+            text=True, capture_output=True, check=True,
+        )
+        self.assertIn("324 exact granules", result.stdout)
+        self.assertIn("PLAN ONLY", result.stdout)
+
+    def test_consolidated_observed_plan_is_offline(self):
+        result = subprocess.run(
+            [sys.executable, "scripts/acquire_authoritative.py", "--profile", "observed"],
+            cwd=PROJECT, text=True, capture_output=True, check=True,
+        )
+        self.assertIn("PLAN ONLY", result.stdout)
+        self.assertIn("324 exact manifest granules", result.stdout)
 
     def test_downloaders_default_to_plan_only(self):
         for script in ("download_modis.py", "download_lulc.py", "download_tidbrepo.py", "stream_tropomi_to_csv.py"):

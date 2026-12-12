@@ -33,8 +33,27 @@ def main():
     )
     parser.add_argument("--execute", action="store_true")
     args = parser.parse_args()
+    config_path = pathlib.Path(args.config).resolve()
+    project_dir = config_path.parent.parent
+    config = json.loads(config_path.read_text())
+    product = config["tropomi"]
+    manifest_path = pathlib.Path(args.manifest)
+    if not manifest_path.is_absolute():
+        manifest_path = project_dir / manifest_path
     if not args.execute:
-        print("PLAN ONLY: this command would transfer selected array chunks. Run plan_downloads.py first, then add --execute.")
+        count = "catalogue selection"
+        size = "unknown"
+        if manifest_path.exists():
+            with manifest_path.open(newline="") as handle:
+                rows = list(csv.DictReader(handle))
+            count = f"{len(rows)} exact manifest granules"
+            size = f"{sum(float(row['granule_size_mb_reported']) for row in rows) / 1024:.2f} GiB full-file equivalent"
+        b = product.get("procurement_bbox", config["study"]["bbox"])
+        print(f"Authority: {product['source']}")
+        print(f"Collection: {product['short_name']} version {product['version']} ({count}; {size})")
+        print(f"Selection: {product['xch4_variable']}; {product['qa_variable']} > {product['qa_min_exclusive']}; "
+              f"bbox {b['west']},{b['south']},{b['east']},{b['north']}")
+        print("PLAN ONLY: this command would stream selected array chunks and retain filtered rows only. Add --execute after review.")
         return
 
     try:
@@ -45,15 +64,11 @@ def main():
     except ImportError as error:
         raise SystemExit("Install requirements-download.txt before using --execute") from error
 
-    config_path = pathlib.Path(args.config).resolve()
-    project_dir = config_path.parent.parent
-    config = json.loads(config_path.read_text())
     seasons = config["study"]["seasons"]
     first_day = min(x["start"] for x in seasons)
     last_day = (
         dt.date.fromisoformat(max(x["end_exclusive"] for x in seasons)) - dt.timedelta(days=1)
     ).isoformat()
-    product = config["tropomi"]
     b = product.get("procurement_bbox", config["study"]["bbox"])
     destination = project_dir / config["paths"]["interim"] / "tropomi_csv"
     destination.mkdir(parents=True, exist_ok=True)
@@ -71,7 +86,6 @@ def main():
         bounding_box=(b["west"], b["south"], b["east"], b["north"]),
         temporal=(first_day, last_day),
     )
-    manifest_path = project_dir / args.manifest
     if manifest_path.exists():
         with manifest_path.open(newline="") as handle:
             exact_ids = {row["producer_granule_id"] for row in csv.DictReader(handle)}

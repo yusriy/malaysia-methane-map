@@ -28,7 +28,7 @@ def main():
         assert len(rows) == 324, f"Expected 324 exact TROPOMI granules, found {len(rows)}"
         assert len({row["producer_granule_id"] for row in rows}) == 324
     required = [
-        "README.md", "REPRODUCIBLE_WORKFLOW.md", "SOURCE_PROVENANCE.md",
+        "README.md", "DATA_ACQUISITION.md", "REPRODUCIBLE_WORKFLOW.md", "SOURCE_PROVENANCE.md",
         "LICENSE", "CITATION.cff", "Makefile", ".gitignore",
     ]
     missing = [name for name in required if not (project / name).exists()]

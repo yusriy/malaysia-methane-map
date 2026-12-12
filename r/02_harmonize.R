@@ -56,7 +56,7 @@ read_variable <- function(file, variable) {
 
 if (run_component("era5")) {
   message("[ERA5] Computing exact-date, day-weighted seasonal means")
-  era5_root <- file.path(cfg$paths$interim, "era5_daily")
+  era5_root <- file.path(cfg$paths$interim, "era5_daily", cfg$processing$mode)
   files <- sort(list.files(era5_root, pattern = "\\.nc$", recursive = TRUE, full.names = TRUE))
   if (!length(files)) stop("No date-bearing ERA5 daily NetCDF files found in ", era5_root)
   variables <- names(cfg$era5$cfgrib_variable_map)

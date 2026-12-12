@@ -1,9 +1,10 @@
 dataset,segment,items,estimated_gib,exact_bytes,status,note
-TROPOMI CH4 full orbit files,NEM,261,17.478,,PLAN_ONLY,Avoid full download; stream selected variables or use server-side processing.
-TROPOMI CH4 full orbit files,TRANS1,91,5.849,,PLAN_ONLY,Avoid full download; stream selected variables or use server-side processing.
-TROPOMI CH4 full orbit files,SWM,245,14.308,,PLAN_ONLY,Avoid full download; stream selected variables or use server-side processing.
-TROPOMI CH4 full orbit files,TRANS2,80,4.996,,PLAN_ONLY,Avoid full download; stream selected variables or use server-side processing.
+TROPOMI CH4 full orbit files,NEM,128,8.642,,PLAN_ONLY,Avoid full download; stream selected variables or use server-side processing.
+TROPOMI CH4 full orbit files,TRANS1,61,3.920,,PLAN_ONLY,Avoid full download; stream selected variables or use server-side processing.
+TROPOMI CH4 full orbit files,SWM,101,5.938,,PLAN_ONLY,Avoid full download; stream selected variables or use server-side processing.
+TROPOMI CH4 full orbit files,TRANS2,34,2.197,,PLAN_ONLY,Avoid full download; stream selected variables or use server-side processing.
 MODIS MCD12Q1.061,2024 — exact supplied footprint,8,0.029,,PLAN_ONLY,Use the three-tile option for the configured master grid; eight tiles reproduce the supplied broad mosaic.
 MODIS MCD12Q1.061,2024 — minimal master-grid footprint,3,0.011,,PLAN_ONLY,Use the three-tile option for the configured master grid; eight tiles reproduce the supplied broad mosaic.
 Impact Observatory 10m annual LULC,2024,8,0.610,654757564,PLAN_ONLY,Public COGs; can be read remotely by range request.
-ERA5 hourly source fields,six reconstructed request chunks,93696,2.081,,RECONSTRUCTED_REQUEST,Uncompressed float32 upper-style estimate before GRIB compression; review the anomalously broad NEM_part1 area.
+ERA5 hourly source fields,corrected exact-season requests,69120,1.170,,CORRECTED_REQUEST,Uncompressed float32 estimate before GRIB compression. Recommended route; exact seasonal days and reviewed regional area.
+ERA5 hourly source fields,six reconstructed legacy chunks,93696,2.081,,RECONSTRUCTED_REQUEST,Uncompressed float32 estimate before GRIB compression. Legacy comparison only; includes the anomalously broad NEM_part1 area.
