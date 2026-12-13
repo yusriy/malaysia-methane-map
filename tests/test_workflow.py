@@ -63,6 +63,14 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("PLAN ONLY", result.stdout)
         self.assertIn("324 exact manifest granules", result.stdout)
 
+    def test_invalid_smoke_test_limit_is_rejected(self):
+        result = subprocess.run(
+            [sys.executable, "scripts/stream_tropomi_to_csv.py", "--max-granules", "0"],
+            cwd=PROJECT, text=True, capture_output=True,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("must be at least 1", result.stderr)
+
     def test_downloaders_default_to_plan_only(self):
         for script in ("download_modis.py", "download_lulc.py", "download_tidbrepo.py", "stream_tropomi_to_csv.py"):
             result = subprocess.run(

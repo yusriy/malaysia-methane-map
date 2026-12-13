@@ -37,8 +37,18 @@ def main():
         "--manifest", default="outputs/provenance/tropomi_source_granules.csv",
         help="Exact source manifest; used when the file exists",
     )
+    parser.add_argument(
+        "--max-granules", type=int,
+        help="process only the first N exact granules as a smoke test",
+    )
+    parser.add_argument(
+        "--output-dir",
+        help="override the output directory; smoke tests default to data/interim/tropomi_smoke_test",
+    )
     parser.add_argument("--execute", action="store_true")
     args = parser.parse_args()
+    if args.max_granules is not None and args.max_granules < 1:
+        parser.error("--max-granules must be at least 1")
     config_path = pathlib.Path(args.config).resolve()
     project_dir = config_path.parent.parent
     config = json.loads(config_path.read_text())
@@ -76,7 +86,12 @@ def main():
         dt.date.fromisoformat(max(x["end_exclusive"] for x in seasons)) - dt.timedelta(days=1)
     ).isoformat()
     b = product.get("procurement_bbox", config["study"]["bbox"])
-    destination = project_dir / config["paths"]["interim"] / "tropomi_csv"
+    if args.output_dir:
+        destination = project_dir / args.output_dir
+    elif args.max_granules:
+        destination = project_dir / config["paths"]["interim"] / "tropomi_smoke_test"
+    else:
+        destination = project_dir / config["paths"]["interim"] / "tropomi_csv"
     destination.mkdir(parents=True, exist_ok=True)
     outputs = {
         x["name"]: destination / f"TROPOMI_XCH4_{x['name']}_Malaysia_Only.csv"
@@ -102,6 +117,9 @@ def main():
         if missing:
             raise RuntimeError(f"Catalogue did not return {len(missing)} manifest granule(s)")
         print(f"Using exact manifest: {len(results)} granules")
+    if args.max_granules:
+        results = results[: args.max_granules]
+        print(f"Smoke test selection: first {len(results)} granule(s); output={destination}")
     for output in temporary_outputs.values():
         output.unlink(missing_ok=True)
     handles = earthaccess.open(results)
@@ -148,11 +166,15 @@ def main():
         output = temporary_outputs[season]
         frame.to_csv(output, mode="a", header=not output.exists(), index=False)
         counts[season] += len(frame)
-    missing_outputs = [name for name, output in temporary_outputs.items() if not output.exists()]
-    if missing_outputs:
-        raise RuntimeError(f"No filtered observations were written for season(s): {missing_outputs}")
-    for name, temporary in temporary_outputs.items():
-        temporary.replace(outputs[name])
+    completed = [name for name, output in temporary_outputs.items() if output.exists()]
+    if not completed:
+        raise RuntimeError("No filtered observations were written")
+    if not args.max_granules:
+        missing_outputs = sorted(set(outputs) - set(completed))
+        if missing_outputs:
+            raise RuntimeError(f"No filtered observations were written for season(s): {missing_outputs}")
+    for name in completed:
+        temporary_outputs[name].replace(outputs[name])
     print(json.dumps(counts, indent=2))
 
 

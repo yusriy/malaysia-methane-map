@@ -65,6 +65,14 @@ Plan:
 python3 scripts/stream_tropomi_to_csv.py --config config/study.json
 ```
 
+Before the complete run, test the full access and parsing path with one exact granule:
+
+```bash
+python3 scripts/stream_tropomi_to_csv.py --execute --max-granules 1
+```
+
+This writes only under `data/interim/tropomi_smoke_test/`; it does not replace the four production CSVs.
+
 Execute later, after reviewing the plan:
 
 ```bash

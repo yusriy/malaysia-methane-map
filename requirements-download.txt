@@ -4,6 +4,7 @@ xarray>=2025.1
 netCDF4>=1.7
 pydap>=3.5
 h5netcdf>=1.6
+h5py>=3.12
 pandas>=2.2
 cfgrib>=0.9.15
 eccodes>=2.38
