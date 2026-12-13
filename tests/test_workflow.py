@@ -5,10 +5,16 @@ import subprocess
 import sys
 import unittest
 
+from scripts.earthdata_ids import producer_granule_id
+
 PROJECT = pathlib.Path(__file__).resolve().parent.parent
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_earthaccess_collection_prefix_is_normalized(self):
+        result = {"umm": {"GranuleUR": "S5P_L2__CH4____HiR.2:S5P_OFFL_example.nc"}}
+        self.assertEqual(producer_granule_id(result), "S5P_OFFL_example.nc")
+
     def test_config_and_seasons(self):
         config = json.loads((PROJECT / "config/study.json").read_text())
         self.assertEqual([x["name"] for x in config["study"]["seasons"]], ["NEM", "TRANS1", "SWM", "TRANS2"])

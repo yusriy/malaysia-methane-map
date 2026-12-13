@@ -7,6 +7,8 @@ import datetime as dt
 import json
 import pathlib
 
+from earthdata_ids import producer_granule_id
+
 
 def read_manifest(path, season=None):
     with path.open(newline="") as handle:
@@ -76,8 +78,8 @@ def main():
         temporal=(first, last_inclusive),
     )
     exact = {row["producer_granule_id"] for row in rows}
-    selected = [result for result in results if result["umm"]["GranuleUR"] in exact]
-    found = {result["umm"]["GranuleUR"] for result in selected}
+    selected = [result for result in results if producer_granule_id(result) in exact]
+    found = {producer_granule_id(result) for result in selected}
     missing = exact - found
     if missing:
         raise RuntimeError(f"Earthdata search did not return {len(missing)} manifest granule(s)")

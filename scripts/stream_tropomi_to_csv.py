@@ -8,6 +8,8 @@ import json
 import pathlib
 import re
 
+from earthdata_ids import producer_granule_id
+
 
 def season_name(value, seasons):
     observed = dt.date.fromisoformat(value)
@@ -19,7 +21,7 @@ def season_name(value, seasons):
 
 def granule_name(result, handle):
     try:
-        return result["umm"]["GranuleUR"]
+        return producer_granule_id(result)
     except (KeyError, TypeError):
         return pathlib.Path(getattr(handle, "path", "unknown.nc")).name
 
@@ -76,8 +78,9 @@ def main():
         x["name"]: destination / f"TROPOMI_XCH4_{x['name']}_Malaysia_Only.csv"
         for x in seasons
     }
-    for output in outputs.values():
-        output.unlink(missing_ok=True)
+    temporary_outputs = {
+        name: output.with_suffix(".csv.part") for name, output in outputs.items()
+    }
 
     earthaccess.login()
     results = earthaccess.search_data(
@@ -89,12 +92,14 @@ def main():
     if manifest_path.exists():
         with manifest_path.open(newline="") as handle:
             exact_ids = {row["producer_granule_id"] for row in csv.DictReader(handle)}
-        results = [result for result in results if result["umm"]["GranuleUR"] in exact_ids]
-        found = {result["umm"]["GranuleUR"] for result in results}
+        results = [result for result in results if producer_granule_id(result) in exact_ids]
+        found = {producer_granule_id(result) for result in results}
         missing = exact_ids - found
         if missing:
             raise RuntimeError(f"Catalogue did not return {len(missing)} manifest granule(s)")
         print(f"Using exact manifest: {len(results)} granules")
+    for output in temporary_outputs.values():
+        output.unlink(missing_ok=True)
     handles = earthaccess.open(results)
     counts = {name: 0 for name in outputs}
     variables = ["longitude", "latitude", product["xch4_variable"], product["qa_variable"]]
@@ -127,9 +132,14 @@ def main():
                 "qa_value": qa[keep], "acquisition_date": date, "source_file": name,
             }
         )
-        output = outputs[season]
+        output = temporary_outputs[season]
         frame.to_csv(output, mode="a", header=not output.exists(), index=False)
         counts[season] += len(frame)
+    missing_outputs = [name for name, output in temporary_outputs.items() if not output.exists()]
+    if missing_outputs:
+        raise RuntimeError(f"No filtered observations were written for season(s): {missing_outputs}")
+    for name, temporary in temporary_outputs.items():
+        temporary.replace(outputs[name])
     print(json.dumps(counts, indent=2))
 
 

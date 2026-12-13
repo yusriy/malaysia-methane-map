@@ -5,6 +5,8 @@ import argparse
 import json
 import pathlib
 
+from earthdata_ids import producer_granule_id
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -38,11 +40,11 @@ def main():
     year_tag = f".A{product['year']}001."
     selected = []
     for result in results:
-        name = result["umm"]["GranuleUR"]
+        name = producer_granule_id(result)
         parts = name.split(".")
         if year_tag in name and len(parts) > 2 and parts[2] in tiles:
             selected.append(result)
-    found = {result["umm"]["GranuleUR"].split(".")[2] for result in selected}
+    found = {producer_granule_id(result).split(".")[2] for result in selected}
     missing = set(tiles) - found
     if missing:
         raise RuntimeError(f"Earthdata search did not return tile(s): {sorted(missing)}")
