@@ -94,7 +94,7 @@ python3 scripts/acquire_authoritative.py --profile gapfill
 
 ### 1. NASA credentials
 
-Create an [Earthdata Login](https://urs.earthdata.nasa.gov/), authorize GES DISC and LP DAAC applications, and test authentication when prompted by `earthaccess`.
+Create an [Earthdata Login](https://urs.earthdata.nasa.gov/), [authorize the NASA GESDISC DATA ARCHIVE application](https://urs.earthdata.nasa.gov/approve_app?client_id=e2WVk8Pw6weeLUKZYOxvTQ), authorize LP DAAC when prompted, and test authentication through `earthaccess`.
 
 ### 2. Stream the exact TROPOMI observations
 

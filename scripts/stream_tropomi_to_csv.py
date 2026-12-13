@@ -10,6 +10,10 @@ import re
 
 from earthdata_ids import producer_granule_id
 
+GES_DISC_AUTHORIZATION_URL = (
+    "https://urs.earthdata.nasa.gov/approve_app?client_id=e2WVk8Pw6weeLUKZYOxvTQ"
+)
+
 
 def season_name(value, seasons):
     observed = dt.date.fromisoformat(value)
@@ -113,11 +117,20 @@ def main():
         season = season_name(date, seasons)
         if season is None:
             continue
-        with xr.open_dataset(handle, group="PRODUCT", engine="h5netcdf") as dataset:
-            missing = [x for x in variables if x not in dataset]
-            if missing:
-                raise RuntimeError(f"Missing {missing} in {name}")
-            lon, lat, xch4, qa = [np.asarray(dataset[x].values).ravel() for x in variables]
+        try:
+            with xr.open_dataset(handle, group="PRODUCT", engine="h5netcdf") as dataset:
+                missing = [x for x in variables if x not in dataset]
+                if missing:
+                    raise RuntimeError(f"Missing {missing} in {name}")
+                lon, lat, xch4, qa = [np.asarray(dataset[x].values).ravel() for x in variables]
+        except Exception as error:
+            if getattr(error, "status", None) == 403 or "403" in str(error):
+                raise RuntimeError(
+                    "NASA GES DISC denied access to the protected file (HTTP 403). "
+                    "Authorize the 'NASA GESDISC DATA ARCHIVE' application for this "
+                    f"Earthdata account, then rerun: {GES_DISC_AUTHORIZATION_URL}"
+                ) from error
+            raise
         keep = (
             np.isfinite(lon) & np.isfinite(lat) & np.isfinite(xch4) & np.isfinite(qa)
             & (lon >= b["west"]) & (lon <= b["east"])

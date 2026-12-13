@@ -39,7 +39,7 @@ Review `outputs/metadata/download_plan.csv` before authorizing any transfer.
 
 ### NASA Earthdata
 
-Create an [Earthdata Login](https://urs.earthdata.nasa.gov/) and authorize GES DISC and LP DAAC applications. The `earthaccess` package prompts for authentication and can store a token in the normal Earthdata credentials location. Do not commit credentials.
+Create an [Earthdata Login](https://urs.earthdata.nasa.gov/). Before accessing TROPOMI file bytes, explicitly [authorize the NASA GESDISC DATA ARCHIVE application](https://urs.earthdata.nasa.gov/approve_app?client_id=e2WVk8Pw6weeLUKZYOxvTQ). Catalogue search may work without this approval, but protected downloads return HTTP 403. The `earthaccess` package prompts for authentication and can store a token in the normal Earthdata credentials location. Do not commit credentials.
 
 ### Copernicus CDS
 
