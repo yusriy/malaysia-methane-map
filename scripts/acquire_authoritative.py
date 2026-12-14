@@ -36,6 +36,10 @@ def main():
         help="execute exactly one named transfer; omit this option for a no-transfer plan",
     )
     parser.add_argument("--accept-large-download", action="store_true")
+    parser.add_argument(
+        "--overwrite", action="store_true",
+        help="replace completed files for the selected dataset",
+    )
     args = parser.parse_args()
 
     project = pathlib.Path(__file__).resolve().parent.parent
@@ -47,6 +51,8 @@ def main():
         cmd = command(dataset, args.config)
         if args.execute_dataset:
             cmd.append("--execute")
+            if args.overwrite and dataset != "tropomi-full":
+                cmd.append("--overwrite")
             if dataset == "tropomi-full" and args.accept_large_download:
                 cmd.append("--accept-large-download")
         print(f"\n[{dataset}] {shlex.join(cmd)}", flush=True)

@@ -30,6 +30,8 @@ def main():
     required = [
         "README.md", "DATA_ACQUISITION.md", "REPRODUCIBLE_WORKFLOW.md", "SOURCE_PROVENANCE.md",
         "LICENSE", "CITATION.cff", "Makefile", ".gitignore",
+        "scripts/acquisition_preflight.py", "scripts/acquisition_status.py",
+        ".github/workflows/check.yml", "requirements-download-lock.txt",
     ]
     missing = [name for name in required if not (project / name).exists()]
     assert not missing, f"Missing repository files: {missing}"

@@ -1,15 +1,21 @@
 PYTHON ?= python3
 RSCRIPT ?= Rscript
 CONFIG ?= config/study.json
+DATASET ?= all
 
-.PHONY: help setup check acquisition-plan acquisition-gapfill-plan plan era5-plan era5-legacy-plan import-supplied download-tropomi download-era5 download-modis download-lulc download-tidbrepo prepare-era5 harmonize harmonize-tropomi plot validate reproduce-supplied pipeline
+.PHONY: help setup setup-download setup-download-locked check acquisition-plan acquisition-gapfill-plan acquisition-preflight acquisition-status acquisition-manifest plan era5-plan era5-legacy-plan import-supplied download-tropomi download-era5 download-modis download-lulc download-tidbrepo prepare-era5 harmonize harmonize-tropomi plot validate reproduce-supplied pipeline
 
 help:
 	@echo "Safe targets (no large downloads):"
-	@echo "  make setup              install Python/R dependencies"
+	@echo "  make setup-download     install acquisition-only Python dependencies"
+	@echo "  make setup-download-locked  recreate the December 2026 tested versions"
+	@echo "  make setup              install all Python/R dependencies"
 	@echo "  make check              validate config, manifests and code syntax"
 	@echo "  make acquisition-plan   offline plan for observed TROPOMI maps"
 	@echo "  make acquisition-gapfill-plan  offline plan including optional predictors"
+	@echo "  make acquisition-preflight [DATASET=era5]  check local readiness"
+	@echo "  make acquisition-status [DATASET=era5]     inspect local completeness"
+	@echo "  make acquisition-manifest  validate all inputs and record SHA-256 hashes"
 	@echo "  make plan               refresh metadata-only sizes (network metadata)"
 	@echo "  make era5-plan          render CDS request JSON without submitting"
 	@echo "  make reproduce-supplied build the methane plot from Zarifah's local XLSX files"
@@ -21,6 +27,12 @@ help:
 setup:
 	$(PYTHON) -m pip install -r requirements.txt -r requirements-download.txt
 	$(RSCRIPT) r/install_packages.R
+
+setup-download:
+	$(PYTHON) -m pip install -r requirements-download.txt
+
+setup-download-locked:
+	$(PYTHON) -m pip install -r requirements-download-lock.txt
 
 check:
 	$(PYTHON) scripts/check_project.py --config $(CONFIG)
@@ -34,29 +46,40 @@ acquisition-plan:
 acquisition-gapfill-plan:
 	$(PYTHON) scripts/acquire_authoritative.py --config $(CONFIG) --profile gapfill
 
+acquisition-preflight:
+	$(PYTHON) scripts/acquisition_preflight.py --config $(CONFIG) --dataset $(DATASET)
+
+acquisition-status:
+	$(PYTHON) scripts/acquisition_status.py --config $(CONFIG) --dataset $(DATASET)
+
+acquisition-manifest:
+	$(PYTHON) scripts/acquisition_status.py --config $(CONFIG) --require-complete --write-manifest
+
 plan:
 	$(PYTHON) scripts/plan_downloads.py --config $(CONFIG) --output-dir outputs/metadata
 
 era5-plan:
+	mkdir -p outputs/metadata
 	$(PYTHON) scripts/download_era5.py --config $(CONFIG) --mode corrected > outputs/metadata/era5_request_plan.jsonl
 
 era5-legacy-plan:
+	mkdir -p outputs/metadata
 	$(PYTHON) scripts/download_era5.py --config $(CONFIG) --mode legacy > outputs/metadata/era5_legacy_request_plan.jsonl
 
 import-supplied:
 	$(PYTHON) scripts/import_supplied_tropomi.py
 
 download-tropomi:
-	$(PYTHON) scripts/stream_tropomi_to_csv.py --config $(CONFIG) --execute
+	$(PYTHON) scripts/acquire_authoritative.py --config $(CONFIG) --execute-dataset tropomi
 
 download-era5:
-	$(PYTHON) scripts/download_era5.py --config $(CONFIG) --mode corrected --execute
+	$(PYTHON) scripts/acquire_authoritative.py --config $(CONFIG) --execute-dataset era5
 
 download-modis:
-	$(PYTHON) scripts/download_modis.py --config $(CONFIG) --scope minimal --execute
+	$(PYTHON) scripts/acquire_authoritative.py --config $(CONFIG) --execute-dataset modis
 
 download-lulc:
-	$(PYTHON) scripts/download_lulc.py --config $(CONFIG) --execute
+	$(PYTHON) scripts/acquire_authoritative.py --config $(CONFIG) --execute-dataset lulc
 
 download-tidbrepo:
 	$(PYTHON) scripts/download_tidbrepo.py --execute

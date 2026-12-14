@@ -48,7 +48,8 @@ For TROPOMI and MODIS, create a free NASA Earthdata Login and authorize GES DISC
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements-download.txt
+make setup-download
+make acquisition-preflight DATASET=all
 ```
 
 The public annual-LULC S3 bucket needs no account.
@@ -66,7 +67,7 @@ python3 scripts/reconstruct_tropomi_manifest.py
 After reviewing the manifest and accepting network transfer:
 
 ```bash
-python3 scripts/stream_tropomi_to_csv.py --config config/study.json --execute
+make download-tropomi
 ```
 
 The script searches GES DISC collection `C2087216530-GES_DISC`, opens remote files through Earthdata, retains longitude, latitude, recommended bias-corrected XCH4 and QA only, applies the recovered 99–120°E, 0–8°N rectangle and `qa_value > 0.5`, and records the source granule ID. Nothing transfers without `--execute`.
@@ -96,7 +97,7 @@ For a legacy reconstruction, add `--mode legacy`. Review that output especially 
 Only when the request and CDS estimate are accepted:
 
 ```bash
-python3 scripts/download_era5.py --config config/study.json --mode corrected --execute
+make download-era5
 ```
 
 Monthly GRIB files will be written under `data/raw/era5_hourly/<MODE>/<CHUNK>/`. Derive UTC daily means for `10U`, `10V`, `2T`, `SP`, `TCC`, `SWVL1` and `BLH`, and UTC daily sums for `TP`; then apply the unit conversions in `config/study.json`. Keep the original hourly GRIB, daily-processing command/script, CDS request JSON and CDS job receipts together.
@@ -113,18 +114,11 @@ For the corrected analysis, select daily layers using the four start-inclusive/e
 
 ## 5. MODIS MCD12Q1.061
 
-Use NASA Earthdata Search or Earthaccess for 2024 `MCD12Q1`, version `061`, layer `LC_Type1`:
+Use the frozen tile list to acquire 2024 `MCD12Q1`, version `061`, layer
+`LC_Type1`:
 
-```python
-import earthaccess
-earthaccess.login()
-results = earthaccess.search_data(
-    short_name="MCD12Q1", version="061",
-    bounding_box=(99.5, 0.8, 119.5, 7.5),
-    temporal=("2024-01-01", "2024-12-31"),
-)
-results = [x for x in results if ".A2024001." in x["umm"]["GranuleUR"]]
-earthaccess.download(results, local_path="data/raw/modis")
+```bash
+make download-modis
 ```
 
 This returns the three required tiles. To duplicate Zarifah's supplied broad mosaic, instead use the eight exact producer filenames in `outputs/provenance/modis_source_tiles.csv`.
@@ -134,15 +128,17 @@ This returns the three required tiles. To duplicate Zarifah's supplied broad mos
 The eight official COG URLs are in `outputs/provenance/lulc_source_tiles.csv`. For low-storage processing, set `sentinel2_lulc.access_mode` to `remote_cog`; GDAL/terra will request only needed byte ranges. For offline use, after approving the 0.610 GiB transfer:
 
 ```bash
-mkdir -p data/raw/sentinel2_lulc
-for tile in 47M 47N 48M 48N 49M 49N 50M 50N; do
-  curl --fail --location --continue-at - \
-    --output "data/raw/sentinel2_lulc/${tile}_2024.tif" \
-    "https://s3.us-west-2.amazonaws.com/io-10m-annual-lulc/${tile}_2024.tif"
-done
+make download-lulc
 ```
 
 Verify byte lengths and, after downloading, SHA-256 hashes. These are annual classifications derived from Sentinel-2, not raw Sentinel-2 imagery.
+
+Finish acquisition with the same offline verification on every machine:
+
+```bash
+make acquisition-status
+make acquisition-manifest
+```
 
 ## 7. Harmonise and validate
 

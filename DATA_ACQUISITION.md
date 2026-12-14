@@ -2,6 +2,48 @@
 
 This procedure acquires the inputs behind the four seasonal TROPOMI methane maps. All commands are **plan-only by default**. Nothing transfers until a command is given an explicit execution option.
 
+## The reproducible acquisition sequence
+
+From a fresh clone, use this order:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+make setup-download
+
+# 1. Read the frozen, offline plan
+make acquisition-gapfill-plan
+
+# 2. Check packages, manifests, credentials and free disk space
+make acquisition-preflight DATASET=all
+
+# 3. See what is already present
+make acquisition-status
+
+# 4. Transfer one explicitly selected dataset at a time
+make download-tropomi
+make download-era5
+make download-modis
+make download-lulc
+
+# 5. Validate completeness and record deterministic checksums
+make acquisition-status
+make acquisition-manifest
+```
+
+The four download targets are deliberately separate; there is no `download-all`
+target. Repeating a target skips valid completed files. ERA5 and annual-LULC
+downloads are written to `.part` files and renamed only after validation.
+`--overwrite` is available on the underlying programs when replacement is
+intentional.
+
+`make` targets such as `acquisition-status` are named recipes in the
+`Makefile`; they do not require a file with the same name.
+
+`requirements-download-lock.txt` records the exact Python 3.13 acquisition
+environment tested in December 2026. Use `make setup-download-locked` for that
+snapshot, or `make setup-download` for compatible current versions.
+
 ## What is required
 
 | Map stage | Input | Authoritative provider | Frozen selection |
@@ -52,7 +94,7 @@ Install acquisition dependencies only when ready:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt -r requirements-download.txt
+make setup-download
 ```
 
 ## 3. Acquire TROPOMI — recommended low-storage route
@@ -109,7 +151,10 @@ The full files are written under `data/raw/tropomi/`, which is ignored by Git.
 
 The default `corrected` mode requests the exact four seasonal date intervals and uses the reviewed regional area `[10, 95, -1, 120]` in CDS north-west-south-east order.
 
-This corrected request represents approximately 1.17 GiB of uncompressed float32 values before GRIB compression; the actual CDS transfer should be smaller.
+This corrected request represents approximately 1.17 GiB of uncompressed
+float32 values before GRIB compression. The completed December 2026 retrieval
+contains 16 GRIB files totalling approximately 606 MiB; future CDS encodings
+may differ slightly.
 
 ```bash
 # Render 16 monthly requests without submission
@@ -124,6 +169,14 @@ python3 scripts/prepare_era5_daily.py --mode corrected
 ```
 
 The eight requested variables are 10 m wind components, 2 m temperature, surface pressure, total precipitation, total cloud cover, top-layer soil moisture and boundary-layer height.
+
+The downloader validates the GRIB signature, skips valid existing files and
+uses `*.grib.part` during transfer. An interrupted run can therefore be invoked
+again without re-downloading completed months.
+
+The raw acquisition is verified. Precipitation is encoded with forecast-step
+times that cross monthly boundaries, so daily preprocessing remains a separate
+review item; this does not require downloading ERA5 again.
 
 For strict reconstruction of the student's recovered calendar chunks—including the anomalous first NEM request extending to 180 degrees east—use `--mode legacy` with both ERA5 programs. Do not mix corrected and legacy directories in one analysis.
 
@@ -179,5 +232,16 @@ The resulting map remains an observed-cell seasonal composite. The supplied stud
 - provider product versions and source-granule identifiers;
 - checksums of any complete files retained locally;
 - Python/R environment versions and the final validation report.
+
+After all four recommended acquisitions are present, run:
+
+```bash
+make acquisition-manifest
+```
+
+This writes `outputs/provenance/acquired_files_sha256.csv`, containing relative
+paths, byte counts, source identifiers and SHA-256 checksums. It is small enough
+for Git and allows collaborators to verify their local data without publishing
+the data themselves.
 
 Raw and interim data remain excluded by `.gitignore`; only code, configuration and compact provenance records belong in Git.

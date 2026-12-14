@@ -17,4 +17,13 @@ data/
 
 The original files supplied by Zarifah are intentionally excluded by `.gitignore`. Their paths, sizes and SHA-256 hashes are preserved in `outputs/provenance/local_data_sha256.csv`.
 
+Inspect local acquisition completeness without contacting any provider:
+
+```bash
+make acquisition-status
+```
+
+After all expected inputs are present, `make acquisition-manifest` writes the
+Git-safe verification record `outputs/provenance/acquired_files_sha256.csv`.
+
 Do not redistribute NASA, ECMWF, or derived third-party data merely because it is present locally. Follow each provider's licence and citation requirements.

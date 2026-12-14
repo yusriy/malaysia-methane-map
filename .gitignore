@@ -23,6 +23,7 @@ tmp/
 outputs/**
 !outputs/metadata/
 !outputs/metadata/download_plan.csv
+!outputs/metadata/era5_request_plan.jsonl
 !outputs/provenance/
 !outputs/provenance/*.csv
 !outputs/figures/

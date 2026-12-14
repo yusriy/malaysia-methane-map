@@ -3,8 +3,11 @@ import json
 import pathlib
 import subprocess
 import sys
+import tempfile
 import unittest
 
+from scripts.acquisition_status import check_magic
+from scripts.download_era5 import request_records
 from scripts.earthdata_ids import producer_granule_id
 
 PROJECT = pathlib.Path(__file__).resolve().parent.parent
@@ -37,6 +40,27 @@ class WorkflowTests(unittest.TestCase):
         self.assertTrue(all(item["mode"] == "corrected" for item in requests))
         self.assertTrue(all(item["request"]["area"] == [10, 95, -1, 120] for item in requests))
         self.assertIn("PLAN ONLY", result.stderr)
+
+    def test_era5_targets_are_unique_and_date_bounded(self):
+        config = json.loads((PROJECT / "config/study.json").read_text())
+        records = list(request_records(config, "corrected", PROJECT))
+        self.assertEqual(len(records), 16)
+        self.assertEqual(len({record["target"] for record in records}), 16)
+        self.assertTrue(all(record["start"] < record["end_exclusive"] for record in records))
+
+    def test_tiff_validator_accepts_classic_and_bigtiff(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for index, signature in enumerate((b"II*\x00", b"MM\x00*", b"II+\x00", b"MM\x00+")):
+                path = pathlib.Path(directory) / f"{index}.tif"
+                path.write_bytes(signature + b"test")
+                self.assertTrue(check_magic(path, (b"II*\x00", b"MM\x00*", b"II+\x00", b"MM\x00+"))[0])
+
+    def test_acquisition_status_is_offline_and_read_only(self):
+        result = subprocess.run(
+            [sys.executable, "scripts/acquisition_status.py", "--dataset", "era5"],
+            cwd=PROJECT, text=True, capture_output=True, check=True,
+        )
+        self.assertIn("era5", result.stdout)
 
     def test_era5_legacy_plan_preserves_recovered_anomaly(self):
         result = subprocess.run(

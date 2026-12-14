@@ -13,6 +13,16 @@ from earthdata_ids import producer_granule_id
 GES_DISC_AUTHORIZATION_URL = (
     "https://urs.earthdata.nasa.gov/approve_app?client_id=e2WVk8Pw6weeLUKZYOxvTQ"
 )
+OUTPUT_COLUMNS = {"lon", "lat", "xch4_ppb", "qa_value", "acquisition_date", "source_file"}
+
+
+def valid_output_csv(path):
+    if not path.is_file() or path.stat().st_size == 0:
+        return False
+    with path.open(newline="") as handle:
+        reader = csv.reader(handle)
+        header = set(next(reader, []))
+        return OUTPUT_COLUMNS.issubset(header) and next(reader, None) is not None
 
 
 def season_name(value, seasons):
@@ -46,6 +56,10 @@ def main():
         help="override the output directory; smoke tests default to data/interim/tropomi_smoke_test",
     )
     parser.add_argument("--execute", action="store_true")
+    parser.add_argument(
+        "--overwrite", action="store_true",
+        help="replace completed production CSVs instead of skipping them",
+    )
     args = parser.parse_args()
     if args.max_granules is not None and args.max_granules < 1:
         parser.error("--max-granules must be at least 1")
@@ -100,6 +114,23 @@ def main():
     temporary_outputs = {
         name: output.with_suffix(".csv.part") for name, output in outputs.items()
     }
+
+    if not args.max_granules:
+        existing = [name for name, output in outputs.items() if valid_output_csv(output)]
+        invalid = [name for name, output in outputs.items() if output.exists() and not valid_output_csv(output)]
+        if invalid and not args.overwrite:
+            raise RuntimeError(
+                f"Invalid production CSV(s): {', '.join(invalid)}. "
+                "Move them aside or rerun with --overwrite."
+            )
+        if existing and not args.overwrite:
+            if len(existing) == len(outputs):
+                print(f"SKIP four completed seasonal CSVs in {destination}")
+                return
+            raise RuntimeError(
+                f"Incomplete production output set ({', '.join(existing)} present). "
+                "Move it aside or rerun with --overwrite."
+            )
 
     earthaccess.login()
     results = earthaccess.search_data(

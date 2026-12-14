@@ -37,7 +37,7 @@ The metadata plan current on 12 December 2026 gives:
 | Input | Full-transfer indication | Recommended route |
 |---|---:|---|
 | Exact 324 TROPOMI orbit files | approximately 20.70 GiB | stream four arrays and retain filtered rows only |
-| ERA5 corrected exact-season requests | approximately 1.17 GiB uncompressed-value estimate | monthly GRIB requests, then daily aggregation |
+| ERA5 corrected exact-season requests | approximately 1.17 GiB uncompressed; observed transfer 606 MiB | 16 resumable monthly GRIB requests, then daily aggregation |
 | ERA5 reconstructed legacy requests | approximately 2.08 GiB uncompressed-value estimate | comparison only; includes anomalous broad NEM extent |
 | MODIS three-tile analysis footprint | 11.26 MiB | download locally |
 | MODIS eight-tile legacy footprint | 29.69 MiB | only for the original broad mosaic |
@@ -67,6 +67,9 @@ make setup
 make check
 ```
 
+For acquisition only, `make setup-download` avoids installing the R processing
+packages.
+
 An alternative Conda environment is provided in [`environment.yml`](environment.yml).
 
 ## Route A — reproduce the supplied TROPOMI plot immediately
@@ -91,6 +94,21 @@ The consolidated entry point is plan-only unless one dataset is explicitly selec
 python3 scripts/acquire_authoritative.py --profile observed
 python3 scripts/acquire_authoritative.py --profile gapfill
 ```
+
+The clean acquisition sequence is:
+
+```bash
+make setup-download
+make acquisition-gapfill-plan
+make acquisition-preflight DATASET=all
+make acquisition-status
+# Run only the individually approved make download-... targets
+make acquisition-manifest
+```
+
+`acquisition-status` is offline. `acquisition-manifest` additionally validates
+all expected local inputs and writes their SHA-256 checksums to a compact Git-safe
+CSV. See [DATA_ACQUISITION.md](DATA_ACQUISITION.md) for the complete procedure.
 
 ### 1. NASA credentials
 
@@ -122,7 +140,7 @@ Complete orbit files are not retained. If strict offline archiving is required, 
 
 ### 3. Render and acquire ERA5
 
-Create a CDS account, accept the ERA5 single-level licence and configure `~/.cdsapirc` following the [CDS API instructions](https://cds.climate.copernicus.eu/en/how-to-api).
+Create a CDS account, accept the ERA5 single-level licence and configure `~/.cdsapirc` following the [CDS API instructions](https://cds.climate.copernicus.eu/how-to-api).
 
 Render all 16 monthly requests without submitting them:
 
@@ -139,7 +157,16 @@ make download-era5
 make prepare-era5
 ```
 
+The acquisition command is safe to repeat: it skips valid completed GRIBs and
+uses `.part` files for new transfers.
+
 `prepare_era5_daily.py` uses UTC days, calculates daily means for wind, temperature, pressure, cloud cover, soil moisture and boundary-layer height, and daily sums for precipitation. It converts temperature to °C, pressure to hPa and precipitation to mm while retaining date coordinates.
+
+Acquisition is complete and verified. ERA5 precipitation uses forecast-step
+timestamps that extend across monthly request boundaries; the daily-preparation
+boundary clipping is still under review. Do not treat `make prepare-era5` or
+`make pipeline` as publication-ready until that check is closed. The raw GRIB
+downloads and their checksums are unaffected.
 
 ### 4. Download MODIS land cover
 
@@ -211,6 +238,7 @@ data/processed/                           harmonised GeoTIFFs
 outputs/figures/                          PNG/PDF seasonal map
 outputs/metadata/download_plan.csv        storage gate
 outputs/provenance/                       exact source and checksum manifests
+outputs/provenance/acquired_files_sha256.csv  local acquisition verification
 outputs/validation_report.csv             geometry and finite-cell checks
 ```
 
