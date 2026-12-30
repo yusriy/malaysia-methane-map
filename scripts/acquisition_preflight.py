@@ -13,6 +13,7 @@ REQUIRED_PACKAGES = {
     "era5": ("cdsapi",),
     "modis": ("earthaccess",),
     "lulc": (),
+    "boundary": (),
 }
 
 
@@ -20,7 +21,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="config/study.json")
     parser.add_argument(
-        "--dataset", choices=("all", "tropomi", "era5", "modis", "lulc"), default="all"
+        "--dataset", choices=("all", "tropomi", "era5", "modis", "lulc", "boundary"), default="all"
     )
     args = parser.parse_args()
 
@@ -88,6 +89,13 @@ def main():
             failures.append(f"missing annual-LULC source manifest: {manifest}")
         else:
             print("PASS annual-LULC source manifest (public, no account required)")
+
+    if "boundary" in selected:
+        boundary = config.get("boundary", {})
+        if not boundary.get("source_url") or not boundary.get("release_snapshot"):
+            failures.append("missing frozen Malaysia boundary metadata in config")
+        else:
+            print("PASS frozen Malaysia ADM0 boundary metadata (public, no account required)")
 
     free = shutil.disk_usage(project).free
     print(f"PASS writable workspace with {free / 1024**3:.1f} GiB free")

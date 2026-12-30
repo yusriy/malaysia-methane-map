@@ -10,8 +10,8 @@ import sys
 
 PROFILES = {
     "observed": ("tropomi",),
-    "gapfill": ("tropomi", "era5", "modis", "lulc"),
-    "full-archive": ("tropomi-full", "era5", "modis", "lulc"),
+    "gapfill": ("tropomi", "era5", "modis", "lulc", "boundary"),
+    "full-archive": ("tropomi-full", "era5", "modis", "lulc", "boundary"),
 }
 
 
@@ -23,6 +23,7 @@ def command(dataset, config):
         "era5": [python, "scripts/download_era5.py", "--config", config, "--mode", "corrected"],
         "modis": [python, "scripts/download_modis.py", "--config", config, "--scope", "minimal"],
         "lulc": [python, "scripts/download_lulc.py", "--config", config],
+        "boundary": [python, "scripts/download_boundary.py", "--config", config],
     }
     return commands[dataset]
 
@@ -32,7 +33,7 @@ def main():
     parser.add_argument("--config", default="config/study.json")
     parser.add_argument("--profile", choices=tuple(PROFILES), default="observed")
     parser.add_argument(
-        "--execute-dataset", choices=("tropomi", "tropomi-full", "era5", "modis", "lulc"),
+        "--execute-dataset", choices=("tropomi", "tropomi-full", "era5", "modis", "lulc", "boundary"),
         help="execute exactly one named transfer; omit this option for a no-transfer plan",
     )
     parser.add_argument("--accept-large-download", action="store_true")

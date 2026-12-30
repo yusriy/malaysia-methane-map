@@ -25,13 +25,14 @@ make download-tropomi
 make download-era5
 make download-modis
 make download-lulc
+make download-boundary
 
 # 5. Validate completeness and record deterministic checksums
 make acquisition-status
 make acquisition-manifest
 ```
 
-The four download targets are deliberately separate; there is no `download-all`
+The five download targets are deliberately separate; there is no `download-all`
 target. Repeating a target skips valid completed files. ERA5 and annual-LULC
 downloads are written to `.part` files and renamed only after validation.
 `--overwrite` is available on the underlying programs when replacement is
@@ -52,6 +53,7 @@ snapshot, or `make setup-download` for compatible current versions.
 | Optional meteorological gap-filling predictors | ERA5 single levels | [Copernicus Climate Data Store](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels) | Eight variables, 24 UTC hours, 0.25-degree grid |
 | Optional land-cover predictors | MCD12Q1.061 `LC_Type1` | [NASA LP DAAC](https://lpdaac.usgs.gov/products/mcd12q1v061/) | 2024, three tiles needed for the analysis grid |
 | Optional land-cover predictors | Impact Observatory/Esri Annual LULC | [AWS Open Data Registry](https://registry.opendata.aws/io-lulc/) | 2024, eight public COGs |
+| Country mask | Malaysia ADM0 | [geoBoundaries gbOpen](https://www.geoboundaries.org/api.html) | Fixed snapshot and boundary ID in `config/study.json` |
 
 TIDBRepo contains processed research tables and is not an upstream acquisition source for these maps.
 
@@ -63,7 +65,7 @@ For the observed maps, only TROPOMI is required:
 python3 scripts/acquire_authoritative.py --profile observed
 ```
 
-For a future gap-filling workflow, inspect all predictor acquisitions:
+For the complete gap-filling workflow, inspect all predictor acquisitions:
 
 ```bash
 python3 scripts/acquire_authoritative.py --profile gapfill
@@ -87,7 +89,7 @@ Create an [Earthdata Login](https://urs.earthdata.nasa.gov/). Before accessing T
 
 Create a CDS account, accept the ERA5 single-level licence and configure the token described in the [CDS API instructions](https://cds.climate.copernicus.eu/en/how-to-api). Do not commit the token file.
 
-The annual 10 m land-cover COGs are public and need no account.
+The annual 10 m land-cover COGs and geoBoundaries file are public and need no account.
 
 Install acquisition dependencies only when ready:
 
@@ -174,9 +176,7 @@ The downloader validates the GRIB signature, skips valid existing files and
 uses `*.grib.part` during transfer. An interrupted run can therefore be invoked
 again without re-downloading completed months.
 
-The raw acquisition is verified. Precipitation is encoded with forecast-step
-times that cross monthly boundaries, so daily preprocessing remains a separate
-review item; this does not require downloading ERA5 again.
+The daily conversion accounts for ERA5's end-of-accumulation timestamp on total precipitation by shifting it back one hour before grouping by UTC date. Every variable is clipped to the exact monthly/partial-month request interval, the expected hourly count is asserted, and output is finalized atomically. This prevents boundary hours from adjacent CDS forecast steps entering the seasonal sums.
 
 For strict reconstruction of the student's recovered calendar chunks—including the anomalous first NEM request extending to 180 degrees east—use `--mode legacy` with both ERA5 programs. Do not mix corrected and legacy directories in one analysis.
 
@@ -202,11 +202,34 @@ python3 scripts/download_lulc.py
 python3 scripts/acquire_authoritative.py --execute-dataset lulc
 ```
 
-Alternatively set `sentinel2_lulc.access_mode` to `remote_cog` in `config/study.json`; the harmonisation code can then use HTTP range reads without retaining all eight files.
+For the earlier seasonal-first route, alternatively set `sentinel2_lulc.access_mode` to `remote_cog` in `config/study.json`; its harmonisation code can use HTTP range reads without retaining all eight files. The recommended daily route requires the local tiles so its processing can run offline.
+
+Exact 10 m fractional aggregation is substantially more expensive than the 0.610 GiB download: allow at least 20 GiB of free temporary space under `tmp/terra` and expect this one harmonisation component to be CPU-intensive. Its small 0.05° output is reused after the first successful run.
+
+Acquire the small, frozen Malaysia boundary snapshot separately:
+
+```bash
+# Plan and inspect the exact URL, identifier and destination
+python3 scripts/download_boundary.py
+
+# Execute after review
+python3 scripts/acquire_authoritative.py --execute-dataset boundary
+```
+
+The file is validated as GeoJSON before its `.part` file is renamed. Its exact snapshot URL and boundary identifier are frozen in `config/study.json`, so a future change to the geoBoundaries `current` endpoint cannot silently change the analysis mask.
 
 ## 6. Process and verify
 
-For observed TROPOMI maps:
+For the recommended independent daily workflow, after acquiring all five sources:
+
+```bash
+make daily-pipeline
+make verify-daily-refit
+```
+
+This prepares daily ERA5 and static fractional land cover, aligns the complete daily calendar, evaluates and refits the Random Forest, fills daily gaps, and generates four exact-season means. It also validates the products and renders the figures. See [README.md](README.md) for the complete run instructions and [DAILY_WORKFLOW.md](DAILY_WORKFLOW.md) for the methodology. No student result files are required.
+
+For the earlier observed seasonal TROPOMI maps:
 
 ```bash
 make harmonize-tropomi
@@ -214,16 +237,17 @@ make plot
 make validate
 ```
 
-For all acquired predictors:
+For the earlier seasonal-first gap-filling route with all acquired predictors:
 
 ```bash
 make prepare-era5
 make harmonize
-make plot
+make gapfill
+make plot-gapfill
 make validate
 ```
 
-The resulting map remains an observed-cell seasonal composite. The supplied student code did not contain the later model or interpolation required to fill missing XCH4 cells. ERA5 and land-cover acquisition is included so that a documented gap-filling method can be added without changing the source-data provenance.
+`make gapfill` creates the two intermediate tables that were missing from the original handoff using the harmonised rasters; these derived products do not need a separate download. It performs spatial-block validation, fits the quantile Random Forest, retains observed XCH4 cells, reconstructs missing cells and writes uncertainty/data-source bands. See [GAP_FILLING.md](GAP_FILLING.md) for the model audit and exact interpretation.
 
 ## Reproducibility records to retain
 
@@ -233,7 +257,7 @@ The resulting map remains an observed-cell seasonal composite. The supplied stud
 - checksums of any complete files retained locally;
 - Python/R environment versions and the final validation report.
 
-After all four recommended acquisitions are present, run:
+After all five recommended acquisitions are present, run:
 
 ```bash
 make acquisition-manifest

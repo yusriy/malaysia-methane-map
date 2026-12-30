@@ -8,6 +8,18 @@ permissions:
   contents: read
 
 jobs:
+  daily-scientific-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install R test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y r-base-core r-cran-terra r-cran-jsonlite
+      - name: Parse every R script
+        run: Rscript -e 'for (f in list.files("r", "[.]R$", full.names=TRUE)) parse(file=f)'
+      - name: Check daily calendar, spatial separation, imputation and observation preservation
+        run: Rscript tests/test_daily.R
   offline-checks:
     runs-on: ubuntu-latest
     steps:

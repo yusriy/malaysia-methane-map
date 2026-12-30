@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this workflow, please cite the repository and the upstream satellite products."
-title: "Reproducible seasonal methane mapping over Malaysia"
+title: "Reproducible daily and seasonal methane mapping over Malaysia"
+repository-code: "https://github.com/yusriy/malaysia-methane-map"
 type: software
 authors:
   - family-names: Yusup

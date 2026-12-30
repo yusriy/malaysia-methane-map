@@ -31,6 +31,37 @@
     "plot_width_in": 12,
     "plot_height_in": 7.5
   },
+  "boundary": {
+    "source": "geoBoundaries gbOpen",
+    "release_snapshot": "1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc",
+    "boundary_id": "MYS-ADM0-2036411",
+    "boundary_year": 2017,
+    "license": "Open Data Commons Open Database License 1.0",
+    "source_url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/MYS/ADM0/geoBoundaries-MYS-ADM0.geojson",
+    "local_file": "data/raw/boundaries/malaysia_adm0.geojson"
+  },
+  "gapfill": {
+    "seed": 42,
+    "spatial_block_degrees": 2.0,
+    "cv_folds": 5,
+    "tuning_trees": 300,
+    "final_trees": 750,
+    "min_node_sizes": [5, 20],
+    "shap_sample_n": 1000,
+    "prediction_quantiles": [0.1, 0.5, 0.9],
+    "exclude_compositional_reference": "water"
+  },
+  "daily_gapfill": {
+    "trees": 500,
+    "min_node_size": 5,
+    "mtry_fraction": 0.3333333333333333,
+    "threads": 2,
+    "point_estimate": "median",
+    "prediction_quantiles": [0.05, 0.5, 0.95],
+    "validation": "fixed_parameters_spatial_5fold_and_leave_one_season_out",
+    "calendar_policy": "every_configured_day_including_no_observation_days",
+    "seasonal_weighting": "equal_calendar_days"
+  },
   "tropomi": {
     "source": "NASA GES DISC",
     "landing_page": "https://cmr.earthdata.nasa.gov/search/concepts/C2087216530-GES_DISC.html",
@@ -81,6 +112,7 @@
     "daily_processing": {
       "daily_mean": ["10U", "10V", "2T", "SP", "TCC", "SWVL1", "BLH"],
       "daily_sum": ["TP"],
+      "accumulation_timestamp_shift_hours": {"TP": -1},
       "unit_conversions": {
         "2T": "kelvin minus 273.15 to degrees Celsius",
         "SP": "pascal divided by 100 to hectopascal",

@@ -21,6 +21,8 @@ def main():
     assert len(config["study"]["seasons"]) == 4
     assert len(config["era5"]["variables"]) == 8
     assert len(config["sentinel2_lulc"]["tile_ids"]) == 8
+    assert config["boundary"]["boundary_id"] == "MYS-ADM0-2036411"
+    assert config["gapfill"]["cv_folds"] >= 3
     manifest = project / "outputs/provenance/tropomi_source_granules.csv"
     if manifest.exists():
         with manifest.open(newline="") as handle:
@@ -29,8 +31,12 @@ def main():
         assert len({row["producer_granule_id"] for row in rows}) == 324
     required = [
         "README.md", "DATA_ACQUISITION.md", "REPRODUCIBLE_WORKFLOW.md", "SOURCE_PROVENANCE.md",
+        "GAP_FILLING.md",
+        "DAILY_WORKFLOW.md", "r/daily_common.R", "r/07_prepare_daily.R",
+        "r/08_gapfill_daily.R", "r/11_validate_daily.R", "tests/test_daily.R",
         "LICENSE", "CITATION.cff", "Makefile", ".gitignore",
         "scripts/acquisition_preflight.py", "scripts/acquisition_status.py",
+        "scripts/download_boundary.py", "r/05_gapfill_rf.R", "r/06_plot_gapfilled.R",
         ".github/workflows/check.yml", "requirements-download-lock.txt",
     ]
     missing = [name for name in required if not (project / name).exists()]

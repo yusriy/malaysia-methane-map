@@ -18,7 +18,7 @@ except ModuleNotFoundError:  # Imported as scripts.acquisition_status in tests.
     from scripts.download_era5 import request_records
 
 
-DATASETS = ("tropomi", "era5", "modis", "lulc")
+DATASETS = ("tropomi", "era5", "modis", "lulc", "boundary")
 
 
 def human_size(value):
@@ -58,6 +58,18 @@ def check_csv(path):
     if not required.issubset(header) or first is None:
         return False, "missing required columns or rows"
     return True, "columns and rows OK"
+
+
+def check_geojson(path):
+    if not path.is_file() or path.stat().st_size == 0:
+        return False, "missing or empty"
+    try:
+        value = json.loads(path.read_text())
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return False, "invalid JSON"
+    if value.get("type") not in {"Feature", "FeatureCollection"}:
+        return False, "not a GeoJSON feature collection"
+    return True, "GeoJSON structure OK"
 
 
 def expected_items(project, config):
@@ -140,6 +152,19 @@ def expected_items(project, config):
                 "role": "raw_authoritative_source",
             }
         )
+
+    boundary = config["boundary"]
+    items.append(
+        {
+            "dataset": "boundary",
+            "item_id": boundary["boundary_id"],
+            "path": project / boundary["local_file"],
+            "expected_bytes": None,
+            "source_identifier": boundary["source_url"],
+            "check": check_geojson,
+            "role": "raw_authoritative_boundary",
+        }
+    )
     return items
 
 
@@ -163,7 +188,7 @@ def write_manifest(project, completed):
         "source_identifier", "validation",
     ]
     with temporary.open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
         for item, size, detail in completed:
             writer.writerow(

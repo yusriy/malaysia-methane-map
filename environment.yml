@@ -18,4 +18,6 @@ dependencies:
   - r-ggplot2
   - r-scales
   - r-viridislite
+  - r-ranger
+  - r-treeshap
   - make

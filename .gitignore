@@ -6,6 +6,14 @@ Rplots.pdf
 .Rproj.user/
 __pycache__/
 *.py[cod]
+.env
+.env.*
+!.env.example
+.netrc
+.cdsapirc
+
+# Private correspondence review stays local, outside the published workflow.
+reviews/zarifah_phase2_to_phase4_review.md
 
 # Raw, supplied, interim and generated data never belong in Git.
 data/**

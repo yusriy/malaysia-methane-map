@@ -1,4 +1,5 @@
 import csv
+import datetime as dt
 import json
 import pathlib
 import subprocess
@@ -9,6 +10,7 @@ import unittest
 from scripts.acquisition_status import check_magic
 from scripts.download_era5 import request_records
 from scripts.earthdata_ids import producer_granule_id
+from scripts.prepare_era5_daily import source_interval
 
 PROJECT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -47,6 +49,17 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(len(records), 16)
         self.assertEqual(len({record["target"] for record in records}), 16)
         self.assertTrue(all(record["start"] < record["end_exclusive"] for record in records))
+
+    def test_era5_daily_interval_is_exact_for_partial_months(self):
+        chunk = {"name": "TRANS1", "start": "2024-03-29", "end_exclusive": "2024-05-17"}
+        self.assertEqual(
+            source_interval(pathlib.Path("2024-03.grib"), chunk),
+            (dt.date(2024, 3, 29), dt.date(2024, 4, 1)),
+        )
+        self.assertEqual(
+            source_interval(pathlib.Path("2024-05.grib"), chunk),
+            (dt.date(2024, 5, 1), dt.date(2024, 5, 17)),
+        )
 
     def test_tiff_validator_accepts_classic_and_bigtiff(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -96,7 +109,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("must be at least 1", result.stderr)
 
     def test_downloaders_default_to_plan_only(self):
-        for script in ("download_modis.py", "download_lulc.py", "download_tidbrepo.py", "stream_tropomi_to_csv.py"):
+        for script in ("download_modis.py", "download_lulc.py", "download_boundary.py", "download_tidbrepo.py", "stream_tropomi_to_csv.py"):
             result = subprocess.run(
                 [sys.executable, f"scripts/{script}"], cwd=PROJECT,
                 text=True, capture_output=True, check=True,

@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 
-packages <- c("jsonlite", "terra", "ggplot2", "scales", "viridisLite")
+packages <- c("jsonlite", "terra", "ggplot2", "scales", "viridisLite", "ranger", "treeshap")
 optional <- c("sf", "rnaturalearth")
 missing <- packages[!vapply(packages, requireNamespace, logical(1), quietly = TRUE)]
 if (length(missing)) install.packages(missing, repos = "https://cloud.r-project.org")

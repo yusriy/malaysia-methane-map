@@ -1,5 +1,9 @@
 # Reproducible Malaysia methane-map workflow
 
+For the independent daily reconstruction and its aggregation to exact seasonal means, see
+[DAILY_WORKFLOW.md](DAILY_WORKFLOW.md) and `make daily-pipeline`. That route retains fractional
+land cover, evaluates geographic and temporal holdouts, and includes completely unobserved days.
+
 Start with [`SOURCE_PROVENANCE.md`](SOURCE_PROVENANCE.md). It documents how Zarifah's processed files were traced to their source products, including the exact 324-granule TROPOMI manifest. The workflow below is download-disabled by default.
 
 ## Recommended design
@@ -7,7 +11,7 @@ Start with [`SOURCE_PROVENANCE.md`](SOURCE_PROVENANCE.md). It documents how Zari
 Keep two modes:
 
 - **legacy comparison:** reproduce Zarifah's rectangular filters, calendar chunks and processing choices as closely as the surviving evidence permits;
-- **corrected analysis:** use the same source products, but subset ERA5 to the exact seasonal dates, weight all days equally, and optionally mask to Malaysia's administrative boundary.
+- **corrected analysis:** use the same source products, subset ERA5 to the exact seasonal dates, weight all days equally, and mask every layer to a frozen Malaysia administrative boundary.
 
 The configured analysis grid is EPSG:4326, 0.05°, 400 columns × 134 rows, spanning 99.5–119.5°E and 0.8–7.5°N. The wider TROPOMI procurement/filter rectangle recovered from the XLSX values is 99–120°E and 0–8°N.
 
@@ -110,6 +114,8 @@ python3 scripts/prepare_era5_daily.py --config config/study.json --mode correcte
 
 It writes date-bearing, compressed NetCDF files under `data/interim/era5_daily/<MODE>/<CHUNK>/`.
 
+For accumulated precipitation, ERA5 timestamps describe the end of each one-hour accumulation. The implementation shifts those timestamps back one hour, clips all variables to the exact requested interval and asserts the intended number of source hours before calculating daily values.
+
 For the corrected analysis, select daily layers using the four start-inclusive/end-exclusive intervals in the config before calculating seasonal means. Do not average chunk means.
 
 ## 5. MODIS MCD12Q1.061
@@ -140,14 +146,17 @@ make acquisition-status
 make acquisition-manifest
 ```
 
+The gap-filling profile also acquires a fixed geoBoundaries Malaysia ADM0 snapshot. It is rasterized directly to the common 0.05° grid and used as the mask for every harmonised product.
+
 ## 7. Harmonise and validate
 
 Once the filtered TROPOMI CSVs, date-bearing daily ERA5 files and land-cover tiles are in the paths expected by the config:
 
 ```bash
 Rscript r/02_harmonize.R config/study.json
+Rscript r/05_gapfill_rf.R config/study.json
+Rscript r/06_plot_gapfilled.R config/study.json
 Rscript r/03_validate_outputs.R config/study.json
-Rscript r/04_plot_maps.R config/study.json
 ```
 
 Keep with every result:
@@ -158,6 +167,8 @@ Keep with every result:
 - `sessionInfo()`, `python -m pip freeze` and validation output;
 - a label identifying the run as `legacy` or `corrected`.
 
+The corrected model uses spatially blocked cross-validation rather than a random row split, training-fold-only predictor imputation, a mean-only baseline, leave-one-season-out diagnostics and quantile-forest uncertainty. It preserves observed TROPOMI cells and reconstructs only missing cells. Full details and output-band meanings are in [`GAP_FILLING.md`](GAP_FILLING.md).
+
 ## Known limit on exact replication
 
-Three details were destroyed during processing: the original TROPOMI variable name, ERA5 time coordinates, and the original CDS request receipt. The product and files can nevertheless be reconstructed very strongly. Exact provenance requires Zarifah's original extraction/CDS scripts or receipts; the short request list at the end of `SOURCE_PROVENANCE.md` identifies only those missing items.
+The original TROPOMI variable name and CDS request receipt were destroyed during the student processing. The authoritative products and selections can nevertheless be reconstructed very strongly, and the corrected repository now preserves ERA5 timestamps, exact request intervals and model provenance. Zarifah's original extraction/CDS scripts or receipts would still provide the final confirmation described in `SOURCE_PROVENANCE.md`.

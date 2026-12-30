@@ -10,6 +10,7 @@ This report separates what can be proven from the supplied files from what has b
 | Six ERA5 daily NetCDFs | CDS `reanalysis-era5-single-levels`, hourly, 0.25°, eight variables, GRIB | High-confidence reconstruction | Render monthly requests first; submit only after reviewing the anomalous NEM area |
 | Eight MODIS HDFs | `MCD12Q1.061`, 2024, `LC_Type1`, DOI `10.5067/MODIS/MCD12Q1.061` | Exact filenames/product/tiles | Three tiles for the analysis grid, or all eight to reproduce Zarifah's broad mosaic |
 | Eight 10 m GeoTIFFs | Impact Observatory/Esri 2024 Annual LULC public COGs | Exact: local byte sizes match the eight public objects | Read COG ranges remotely or download 654,757,564 bytes (0.610 GiB) |
+| Malaysia boundary | geoBoundaries gbOpen ADM0 | Reproducible corrected-analysis choice; not claimed as Zarifah's original file | Download the fixed snapshot and boundary ID recorded in `config/study.json` |
 
 Machine-readable evidence is in [`outputs/provenance/`](outputs/provenance/). `local_data_sha256.csv` freezes all 27 files supplied by Zarifah.
 
@@ -90,9 +91,11 @@ Ask only for these if available:
 1. the CDS “Show API request” code or job receipts;
 2. the script that converted hourly ERA5 GRIB to daily NetCDF;
 3. the TROPOMI extraction line naming the XCH4 variable and QA threshold, for final confirmation of the strongly supported bias-corrected field;
-4. any Malaysia administrative-boundary file used after the rectangular filter.
+4. any Malaysia administrative-boundary file used in her original result, if an exact legacy mask comparison is required.
 
-Everything else needed to recreate procurement is now recorded locally.
+Zarifah's latest `Random Forest Training.R` establishes that the two previously missing CSV files were derived by harmonisation rather than downloaded. Its Random-Forest intent is preserved, while the corrected implementation replaces local paths and random row splitting with a configured, spatially validated and uncertainty-aware workflow documented in [`GAP_FILLING.md`](GAP_FILLING.md).
+
+Everything else needed to recreate procurement and the corrected analysis is now recorded locally.
 
 ## Official references
 
@@ -102,3 +105,4 @@ Everything else needed to recreate procurement is now recorded locally.
 - [NASA Earthdata Search guide, including MCD12Q1 V6.1](https://earthdata.nasa.gov/s3fs-public/2024-08/Getting_Started_with_Earthdata_Search.pdf)
 - [LAADS MCD12Q1 collection 61 archive](https://ladsweb.modaps.eosdis.nasa.gov/archive/allData/61/MCD12Q1)
 - [Impact Observatory annual LULC in the AWS Open Data Registry](https://registry.opendata.aws/io-lulc/)
+- [geoBoundaries API](https://www.geoboundaries.org/api.html)

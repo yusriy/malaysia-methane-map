@@ -25,6 +25,18 @@ master_grid <- terra::rast(
   ymin = bbox$south, ymax = bbox$north,
   resolution = resolution, crs = cfg$study$crs
 )
+boundary_file <- cfg$boundary$local_file
+if (!file.exists(boundary_file)) stop("Missing Malaysia boundary: ", boundary_file, "; run make download-boundary")
+malaysia <- terra::vect(boundary_file)
+malaysia <- terra::project(malaysia, terra::crs(master_grid))
+malaysia_mask <- terra::rasterize(malaysia, master_grid, field = 1, background = NA)
+names(malaysia_mask) <- "Malaysia_ADM0_mask"
+terra::writeRaster(
+  malaysia_mask, file.path(cfg$paths$processed, "Malaysia_005deg_mask.tif"),
+  overwrite = TRUE, datatype = "INT1U",
+  gdal = c("COMPRESS=DEFLATE", "TILED=YES")
+)
+mask_malaysia <- function(x) terra::mask(x, malaysia_mask)
 season_names <- vapply(cfg$study$seasons, `[[`, "", "name")
 write_opts <- list(
   datatype = "FLT4S",
@@ -42,6 +54,7 @@ if (run_component("tropomi")) {
     if (!all(required %in% names(values))) stop("Required columns missing in ", source)
     points <- terra::vect(values, geom = c("lon", "lat"), crs = cfg$study$crs)
     layer <- terra::rasterize(points, master_grid, field = "xch4_ppb", fun = mean, na.rm = TRUE)
+    layer <- mask_malaysia(layer)
     names(layer) <- paste0("XCH4_", season)
     terra::writeRaster(
       layer, file.path(cfg$paths$processed, paste0("TROPOMI_005deg_", season, ".tif")),
@@ -77,7 +90,7 @@ if (run_component("era5")) {
       daily <- all_days[[selected]]
       seasonal_mean <- terra::mean(daily, na.rm = TRUE)
       if (!nzchar(terra::crs(seasonal_mean))) terra::crs(seasonal_mean) <- cfg$study$crs
-      aligned <- terra::resample(seasonal_mean, master_grid, method = "bilinear")
+      aligned <- mask_malaysia(terra::resample(seasonal_mean, master_grid, method = "bilinear"))
       names(aligned) <- paste0(variable, "_", season$name)
       aligned
     })
@@ -95,10 +108,21 @@ fractional_cover <- function(sources, classes, prefix, subdataset = NULL) {
     projected_tiles <- lapply(sources, function(source) {
       raster <- if (is.null(subdataset)) terra::rast(source) else terra::rast(source, subds = subdataset)
       local_aoi <- terra::project(aoi, terra::crs(raster))
-      raster <- terra::crop(raster, local_aoi, snap = "out")
-      mask <- terra::ifel(raster %in% classes[[class_name]], 1, 0)
+      raster <- tryCatch(
+        terra::crop(raster, local_aoi, snap = "out"),
+        error = function(error) NULL
+      )
+      if (is.null(raster)) return(NULL)
+      codes <- classes[[class_name]]
+      class_test <- raster == codes[[1]]
+      if (length(codes) > 1) {
+        for (code in codes[-1]) class_test <- class_test | (raster == code)
+      }
+      mask <- terra::ifel(class_test, 1, 0)
       terra::project(mask, master_grid, method = "average")
     })
+    projected_tiles <- Filter(Negate(is.null), projected_tiles)
+    if (!length(projected_tiles)) stop("No source tile overlaps the analysis grid for class ", class_name)
     merged <- if (length(projected_tiles) == 1) {
       projected_tiles[[1]]
     } else {
@@ -120,7 +144,7 @@ if (run_component("modis")) {
   message("[MODIS] Aggregating MCD12Q1 fractional cover")
   modis_files <- sort(list.files(file.path(cfg$paths$raw, "modis"), pattern = "\\.hdf$", full.names = TRUE))
   if (!length(modis_files)) stop("No MODIS HDF files found")
-  modis <- fractional_cover(modis_files, land_classes, "MODIS_frac_", cfg$modis$subdataset)
+  modis <- mask_malaysia(fractional_cover(modis_files, land_classes, "MODIS_frac_", cfg$modis$subdataset))
   terra::writeRaster(
     modis, file.path(cfg$paths$processed, "MODIS_005deg_Fractional_LULC.tif"),
     overwrite = TRUE, wopt = write_opts
@@ -142,7 +166,7 @@ if (run_component("lulc")) {
     )
   }
   if (!length(lulc_files)) stop("No 2024 annual LULC GeoTIFF files found")
-  lulc <- fractional_cover(lulc_files, lulc_classes, "LULC10_frac_")
+  lulc <- mask_malaysia(fractional_cover(lulc_files, lulc_classes, "LULC10_frac_"))
   terra::writeRaster(
     lulc, file.path(cfg$paths$processed, "AnnualLULC10m_005deg_Fractional_LULC.tif"),
     overwrite = TRUE, wopt = write_opts
