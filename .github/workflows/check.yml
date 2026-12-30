@@ -8,6 +8,23 @@ permissions:
   contents: read
 
 jobs:
+  hotspot-scientific-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-hotspots-lock.txt
+      - name: Install optional spatial-statistics dependencies
+        run: python -m pip install -r requirements-hotspots-lock.txt
+      - name: Check hotspot statistics, distances, corrections and observed associations
+        run: NUMBA_NUM_THREADS=1 python -m unittest discover -s tests -p test_hotspots.py -v
+      - name: Check hourly scalar wind speed before daily averaging
+        run: |
+          python -m pip install 'xarray>=2025.1'
+          python -m unittest discover -s tests -p test_hotspot_wind.py -v
   daily-scientific-checks:
     runs-on: ubuntu-latest
     steps:

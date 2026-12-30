@@ -1,0 +1,18 @@
+{
+  "primary_radius_km": 10,
+  "sensitivity_radii_km": [20, 30],
+  "permutations": 9999,
+  "seed": 42,
+  "n_jobs": 1,
+  "alternative": "two-sided",
+  "alpha": 0.05,
+  "primary_adjustment": "BH",
+  "dependence_sensitivity_adjustment": "BY",
+  "island_policy": "untestable_without_other_cells_in_radius",
+  "bootstrap_replicates": 1999,
+  "bootstrap_block_degrees": 2,
+  "region_split_longitude": 107,
+  "surface": "equal_calendar_day_study_period_mean",
+  "wind_predictor": "WS10: UTC daily mean of hourly sqrt(U10^2+V10^2), then mean over study days",
+  "interpretation": "Concentration clusters and descriptive predictor associations; not causal attribution or independently validated emission sources"
+}

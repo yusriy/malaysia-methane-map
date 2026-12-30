@@ -1,5 +1,6 @@
 .DS_Store
 .venv/
+.venv-hotspot/
 .Rhistory
 .RData
 Rplots.pdf

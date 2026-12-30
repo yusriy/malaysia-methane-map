@@ -1,0 +1,23 @@
+{
+  "start": "2023-11-11",
+  "last_included_date": "2024-11-04",
+  "expected_days": 360,
+  "Malaysia_cells": 10743,
+  "cells_ever_observed": 2152,
+  "observed_cell_days": 3863,
+  "observed_cell_day_percent": 0.099884162297,
+  "observed_days_range": [0, 10],
+  "methane_range_ppb": [1852.8571950277, 1950.0004282633],
+  "area_weighted_Malaysia_mean_ppb": 1898.2414225704,
+  "aggregation": "Equal weight per configured calendar day; equivalent to day-weighted seasonal means",
+  "max_difference_from_day_weighted_seasons_ppb": 5.4931640534e-05,
+  "mean_daily_prediction_PI90_width_range_ppb": [70.7361344492, 217.2811553271],
+  "median_cell_mean_daily_prediction_PI90_width_ppb": 99.5444702148,
+  "uncertainty_summary": "Average daily P95-P5 interval width over predicted days only; not a study-mean interval",
+  "daily_PI90_spatial_held_out_coverage": 0.89541806886,
+  "daily_PI90_temporal_held_out_coverage": 0.83794977996,
+  "max_width_difference_from_prediction_day_weighted_seasons_ppb": 5.7220458984e-06,
+  "validation_scope": "Held-out cell means use only observed dates; full-calendar mean accuracy remains unverified",
+  "limitation": "Averaging does not remove daily-model temporal bias; no propagated study-mean prediction interval",
+  "model_md5": "a9c85eb5929d15765584aa1d564ed65e"
+}

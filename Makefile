@@ -3,6 +3,7 @@ RSCRIPT ?= Rscript
 CONFIG ?= config/study.json
 DATASET ?= all
 REFERENCE ?=
+HOTSPOT_PYTHON ?= .venv-hotspot/bin/python
 
 .PHONY: help setup setup-download setup-download-locked check acquisition-plan acquisition-gapfill-plan acquisition-preflight acquisition-status acquisition-manifest plan era5-plan era5-legacy-plan import-supplied download-tropomi download-era5 download-modis download-lulc download-boundary download-tidbrepo prepare-era5 harmonize harmonize-tropomi gapfill plot plot-gapfill validate reproduce-supplied pipeline
 
@@ -25,6 +26,9 @@ help:
 	@echo "Processing targets:"
 	@echo "  make prepare-era5 | harmonize | gapfill | plot | validate | pipeline"
 	@echo "  make daily-pipeline     complete offline daily-to-seasonal workflow"
+	@echo "  make study-period-map   one equal-day mean map of the complete study period"
+	@echo "  make setup-hotspots     install optional spatial-statistics environment"
+	@echo "  make hotspots           hotspot tests, agreement, factor associations and figures"
 	@echo "  make prepare-daily | gapfill-daily | validate-daily | compare-daily | plot-daily"
 
 setup:
@@ -45,6 +49,30 @@ check:
 	$(RSCRIPT) tests/test_daily.R
 
 .PHONY: harmonize-static prepare-daily gapfill-daily validate-daily verify-daily-refit compare-daily plot-daily daily-pipeline
+
+.PHONY: study-period-map
+study-period-map:
+	$(RSCRIPT) r/12_study_period_map.R $(CONFIG)
+
+.PHONY: setup-hotspots hotspots check-hotspots validate-hotspots export-results
+setup-hotspots:
+	$(PYTHON) -m venv .venv-hotspot
+	$(HOTSPOT_PYTHON) -m pip install -r requirements-hotspots-lock.txt
+
+hotspots:
+	$(PYTHON) scripts/prepare_hotspot_wind.py --config $(CONFIG)
+	$(RSCRIPT) r/13_prepare_hotspots.R $(CONFIG)
+	NUMBA_NUM_THREADS=1 $(HOTSPOT_PYTHON) scripts/analyze_hotspots.py --config $(CONFIG)
+	$(RSCRIPT) r/14_plot_hotspots.R $(CONFIG)
+
+check-hotspots:
+	NUMBA_NUM_THREADS=1 $(HOTSPOT_PYTHON) -m unittest discover -s tests -p test_hotspots.py -v
+
+validate-hotspots:
+	NUMBA_NUM_THREADS=1 $(HOTSPOT_PYTHON) scripts/analyze_hotspots.py --config $(CONFIG) --validate-only
+
+export-results:
+	$(PYTHON) scripts/export_results_snapshot.py
 
 harmonize-static:
 	$(RSCRIPT) r/00_harmonize_static.R $(CONFIG)

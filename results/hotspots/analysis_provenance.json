@@ -1,0 +1,60 @@
+{
+  "settings": {
+    "primary_radius_km": 10,
+    "sensitivity_radii_km": [
+      20,
+      30
+    ],
+    "permutations": 9999,
+    "seed": 42,
+    "n_jobs": 1,
+    "alternative": "two-sided",
+    "alpha": 0.05,
+    "primary_adjustment": "BH",
+    "dependence_sensitivity_adjustment": "BY",
+    "island_policy": "untestable_without_other_cells_in_radius",
+    "bootstrap_replicates": 1999,
+    "bootstrap_block_degrees": 2,
+    "region_split_longitude": 107,
+    "surface": "equal_calendar_day_study_period_mean",
+    "wind_predictor": "WS10: UTC daily mean of hourly sqrt(U10^2+V10^2), then mean over study days",
+    "interpretation": "Concentration clusters and descriptive predictor associations; not causal attribution or independently validated emission sources"
+  },
+  "software": {
+    "esda": "2.10.0",
+    "libpysal": "4.15.1",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "numba": "0.68.1",
+    "scikit-learn": "1.10.0"
+  },
+  "python": "3.13.14",
+  "files": {
+    "config/study.json": "4053ec0c53cad4d45e6d932b897f227cb2633ff91589e7d8e2aaa2c01eac5ca6",
+    "config/hotspots.json": "0cd528341a5f64f36b1488823a61d9f6b372d4b005b5a74047bee69df9c99361",
+    "outputs/hotspots/input_cells.csv": "f318d05e438dc1c11b2fc1414ea380d29569abb5e9ef4d8a900a6b3f8d8c8aa8",
+    "outputs/hotspots/input_observed_cell_days.csv": "157c383348eea74392283ce64fdf29739c798ce8f647975ad31236f019b8d78a",
+    "outputs/hotspots/input_fingerprints.csv": "102983e39ae9fab5452ae2c10ee0f49a6fc1756a2de63e8422d47a3eb3e68e41",
+    "scripts/analyze_hotspots.py": "2ab0dbf81381bc84cfdec1c6e020f79b424007e91c7039b72935693bb33620dd",
+    "outputs/daily/spatial_cv_predictions.csv": "92717a3a2bfb5776dc63657185559cfe70a13287b64ab4d3a9d976e717e7b563"
+  },
+  "map_resampling_blocks": 19,
+  "observed_resampling_blocks": 18,
+  "interpretation": "Concentration clusters and descriptive predictor associations; not causal attribution or independently validated emission sources",
+  "outputs": {
+    "outputs/hotspots/local_statistics_10km.csv": "8f968833a422be2ed5870116ff380375cb4d60890bc26171213c8440fdc59c6a",
+    "outputs/hotspots/local_statistics_20km.csv": "0d7d4b5eba8fa12b2332b7277b8c73571dfc9c25e3356a6ee2ee7c154fee46aa",
+    "outputs/hotspots/local_statistics_30km.csv": "3c3f27810877ae954341dfc29848f7a860e1de2ee113c4f5de050e8892753df9",
+    "outputs/hotspots/local_statistics_regional_reference.csv": "8de746c9a1fa5b0a2be8509b6c55a31074beddf8830c6e36deeb45413427983e",
+    "outputs/hotspots/agreement_summary.csv": "dce0967f7d8e094261b438cac69648c771635b360ee5212f110784672e482df4",
+    "outputs/hotspots/sensitivity_cells.csv": "b09c9767a3272a711138aec33260e6040d8034bc6e6ca456c18bad960b780c37",
+    "outputs/hotspots/sensitivity_summary.csv": "97d213e6b687b706633df0c4573e2376dc6f2d5b2fb93aea26b1ede92700625e",
+    "outputs/hotspots/agreed_hotspot_clusters.csv": "76e8c341fd41a4720df7514946858ab5217711cec25db3f73e80acfc9106a35d",
+    "outputs/hotspots/factor_contrasts.csv": "a1bbfc6b6339308e63e299fcc110e0a6fe9406a04a2314242e6945333eb3d654",
+    "outputs/hotspots/factor_contrasts_regional_reference.csv": "af9d11cf6292dd0658b68778ddade45381e4fb6c1036bc0ef3bd5ea930b391dd",
+    "outputs/hotspots/observed_only_associations.csv": "d9a34e80bf833c32d6df945b3768fbb5a2c824079591713e3f0787a582644397",
+    "outputs/hotspots/factor_evidence_comparison.csv": "624aa5c3bbe74c06f547a389b40995bc6319f3d2b9e54fcafcda79e8e1befabb",
+    "outputs/hotspots/held_out_residual_spatial_dependence.json": "8c4882e2ce242b7d7cb166f1dfbbefcc68dfaa597b1fe175014e369775fd8de1"
+  }
+}

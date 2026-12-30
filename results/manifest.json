@@ -1,0 +1,148 @@
+{
+  "note": "Reviewed result snapshot; cite the Git commit containing this manifest. Raw inputs are regenerated through the acquisition workflow.",
+  "source_code_sha256": {
+    "config/study.json": "4053ec0c53cad4d45e6d932b897f227cb2633ff91589e7d8e2aaa2c01eac5ca6",
+    "config/hotspots.json": "0cd528341a5f64f36b1488823a61d9f6b372d4b005b5a74047bee69df9c99361",
+    "r/daily_common.R": "9fb65aab691e895738a71fcce7dd357ed337db1191d9fd79dc7ee374761f8b3e",
+    "r/07_prepare_daily.R": "560b63b678bbad560c1378409f8e66a7f016ad10c4ebbb79b5b940c90bb340a0",
+    "r/08_gapfill_daily.R": "333a7c6ad56147d82d113ab19eee81b74a26ae3fe805832e0f9e54384d9ec096",
+    "r/12_study_period_map.R": "4905a547540f69356fed3aeea07127669c9240edef40f10a70d900957ee782f1",
+    "r/13_prepare_hotspots.R": "6972e72aef76e32b9a153993b7a61e49eb24d592ea0413dbd9afff4cb8424452",
+    "r/14_plot_hotspots.R": "8ef18ecef30a61cb6ba37542303758b6c85bbb55f4d1a78995f655666988aec3",
+    "scripts/prepare_era5_daily.py": "0c4a4bc973e4ffb4acd10bf48ef3740a654f0d1e7b1c70671eb2029afeac93d2",
+    "scripts/prepare_hotspot_wind.py": "9b94b8482b4099eefda7f5b4d92bf7bde759447a6de0702b58d9f2ded4dbec5e",
+    "scripts/analyze_hotspots.py": "2ab0dbf81381bc84cfdec1c6e020f79b424007e91c7039b72935693bb33620dd",
+    "scripts/export_results_snapshot.py": "3fb9b96e794d98a622f877a1030cd3eb08af132c01702757306a19138467d740",
+    "requirements-hotspots-lock.txt": "49f5b3f154c0ca57fd5d8b2cab6b6391c45c4f98cb469331d027deea4d0f504e"
+  },
+  "files": {
+    "results/README.md": {
+      "bytes": 3712,
+      "sha256": "7c3f1ecd18e692a0cfd101d33e1bbf98409fb93f4005a7f76c4f4afe027ec71e"
+    },
+    "results/REPORT.md": {
+      "bytes": 8869,
+      "sha256": "b408cb08ed51ff7ea20c6ef37dfb6bdb4867af419975a28e0c7bb909cb92e956"
+    },
+    "results/hotspots/agreed_hotspot_clusters.csv": {
+      "bytes": 5187,
+      "sha256": "76e8c341fd41a4720df7514946858ab5217711cec25db3f73e80acfc9106a35d"
+    },
+    "results/hotspots/agreement_summary.csv": {
+      "bytes": 919,
+      "sha256": "dce0967f7d8e094261b438cac69648c771635b360ee5212f110784672e482df4"
+    },
+    "results/hotspots/analysis_provenance.json": {
+      "bytes": 3571,
+      "sha256": "0b9c201f3a005963440e639d87234df0ef636f9744a32f837415f23ef5b8646c"
+    },
+    "results/hotspots/factor_associations.pdf": {
+      "bytes": 7908,
+      "sha256": "ba1bdafc784f4eaac87424981c6dcafdb188ea6e1097d47ae6da66d7e3f397be"
+    },
+    "results/hotspots/factor_associations.png": {
+      "bytes": 149170,
+      "sha256": "15fe26257c50356866d19f68cf58da371a867efe2fc8688f8a4cd9f4ec2d2ff3"
+    },
+    "results/hotspots/factor_contrasts.csv": {
+      "bytes": 10258,
+      "sha256": "a1bbfc6b6339308e63e299fcc110e0a6fe9406a04a2314242e6945333eb3d654"
+    },
+    "results/hotspots/factor_contrasts_regional_reference.csv": {
+      "bytes": 10253,
+      "sha256": "af9d11cf6292dd0658b68778ddade45381e4fb6c1036bc0ef3bd5ea930b391dd"
+    },
+    "results/hotspots/factor_evidence_comparison.csv": {
+      "bytes": 6046,
+      "sha256": "624aa5c3bbe74c06f547a389b40995bc6319f3d2b9e54fcafcda79e8e1befabb"
+    },
+    "results/hotspots/held_out_residual_spatial_dependence.json": {
+      "bytes": 189,
+      "sha256": "8c4882e2ce242b7d7cb166f1dfbbefcc68dfaa597b1fe175014e369775fd8de1"
+    },
+    "results/hotspots/hotspot_agreement.pdf": {
+      "bytes": 329697,
+      "sha256": "ce4b8e3844039f5908f7444b5f387dbd55182c34351f94beab5b2477076e4537"
+    },
+    "results/hotspots/hotspot_agreement.png": {
+      "bytes": 170879,
+      "sha256": "2b15a096df5eaf999a56f6a718319301126f3aa1aff282516282b45d93119b07"
+    },
+    "results/hotspots/hotspot_radius_sensitivity.png": {
+      "bytes": 169708,
+      "sha256": "c8c4f6077847da6630aba3c0482c93e11e45590bcd90e641eeb36447b0da6449"
+    },
+    "results/hotspots/hotspot_reference_sensitivity.png": {
+      "bytes": 167370,
+      "sha256": "2919f01cc76bb3e73e60375f1f0f73a61d4919493c1a82c284a509bee9c507ab"
+    },
+    "results/hotspots/input_fingerprints.csv": {
+      "bytes": 32337,
+      "sha256": "102983e39ae9fab5452ae2c10ee0f49a6fc1756a2de63e8422d47a3eb3e68e41"
+    },
+    "results/hotspots/local_statistics_10km.csv": {
+      "bytes": 1916148,
+      "sha256": "8f968833a422be2ed5870116ff380375cb4d60890bc26171213c8440fdc59c6a"
+    },
+    "results/hotspots/observed_only_associations.csv": {
+      "bytes": 2428,
+      "sha256": "d9a34e80bf833c32d6df945b3768fbb5a2c824079591713e3f0787a582644397"
+    },
+    "results/hotspots/sensitivity_cells.csv": {
+      "bytes": 107142,
+      "sha256": "b09c9767a3272a711138aec33260e6040d8034bc6e6ca456c18bad960b780c37"
+    },
+    "results/hotspots/sensitivity_summary.csv": {
+      "bytes": 228,
+      "sha256": "97d213e6b687b706633df0c4573e2376dc6f2d5b2fb93aea26b1ede92700625e"
+    },
+    "results/hotspots/study_period_hotspots.tif": {
+      "bytes": 317582,
+      "sha256": "da988491502267421f82882576dc2430fc920f5b09c16f788947685b32c5de23"
+    },
+    "results/hotspots/validation.json": {
+      "bytes": 290,
+      "sha256": "6ebbaf2dbc28c14098392d6474a919f9c4df00f43a56118a3a0e0d10b5de9906"
+    },
+    "results/hotspots/wind_speed_provenance.json": {
+      "bytes": 2617,
+      "sha256": "3fe8501debadb881dcd3f4acb4d5f0d1773a6619acdda87329128a96036817dc"
+    },
+    "results/study_period/malaysia_daily_uncertainty.png": {
+      "bytes": 210409,
+      "sha256": "42d595dced7ff5062649169b265d2ca2de105537231ede160aa9a75b4570fce2"
+    },
+    "results/study_period/malaysia_mean_and_uncertainty.pdf": {
+      "bytes": 718127,
+      "sha256": "f3fb5a2d2603ad9ce7338e9dbd608d9ffcc4f76b5d3832081e493da72a53052f"
+    },
+    "results/study_period/malaysia_mean_and_uncertainty.png": {
+      "bytes": 548268,
+      "sha256": "84a09aa0a7a3d4b5c9de853c8eb6550d7877bfe64fb15d277c50de2dd125e1f7"
+    },
+    "results/study_period/malaysia_study_period_mean.pdf": {
+      "bytes": 361752,
+      "sha256": "6bb73beb6bf2ec54000824dd7e856eed52b253ca6fb8adfd912f04493715342e"
+    },
+    "results/study_period/malaysia_study_period_mean.png": {
+      "bytes": 207745,
+      "sha256": "c29bf343e436b32b558c227288973bd4c96798a1f84b18cde5bb6832bd559bff"
+    },
+    "results/study_period/malaysia_study_period_mean.tif": {
+      "bytes": 139980,
+      "sha256": "9a5eeb593483b55248f8c0d2fea291d0d1acd1817c7d5ace52f52ffe12e754b3"
+    },
+    "results/study_period/malaysia_study_period_support.png": {
+      "bytes": 178845,
+      "sha256": "ed31ffd12ad9eae93cba7f02c9f55060e0233dc5a78a52bc97c5bf88e59ed329"
+    },
+    "results/study_period/spatial_cv_observed_date_cell_mean_metrics.csv": {
+      "bytes": 829,
+      "sha256": "98fd2c6b5ebc58d4e15d28b5b7dbcd722a6aa85f988efe54f3e3b5b910ef7c97"
+    },
+    "results/study_period/summary.json": {
+      "bytes": 1295,
+      "sha256": "3e08f4abf345fdc33d3b4d732247cbcc3d86c6f0cbcd11c85073cb484d32ff3f"
+    }
+  }
+}

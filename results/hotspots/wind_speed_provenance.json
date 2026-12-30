@@ -1,0 +1,29 @@
+{
+  "inputs": {
+    "config/study.json": "4053ec0c53cad4d45e6d932b897f227cb2633ff91589e7d8e2aaa2c01eac5ca6",
+    "scripts/prepare_hotspot_wind.py": "9b94b8482b4099eefda7f5b4d92bf7bde759447a6de0702b58d9f2ded4dbec5e",
+    "scripts/prepare_era5_daily.py": "0c4a4bc973e4ffb4acd10bf48ef3740a654f0d1e7b1c70671eb2029afeac93d2",
+    "scripts/download_era5.py": "f8c03c3a2a83c98cc1109d867d414b0ea7df113dd23217cfea10e74b7d25bdc8",
+    "data/raw/era5_hourly/corrected/NEM/2023-11.grib": "b80b0229104bebc9bdbdd70f5e78f048bef83dbf2deda91c3e496e505601b749",
+    "data/raw/era5_hourly/corrected/NEM/2023-12.grib": "2a14a9f57dfddd4cbd3de82466fac9fb273274e962d426d9df77230f7ec32ed2",
+    "data/raw/era5_hourly/corrected/NEM/2024-01.grib": "ddc8291e0c1f9e072cba74e71d17369095e05a4c249ebc9edc25beca7cc2b899",
+    "data/raw/era5_hourly/corrected/NEM/2024-02.grib": "178b4c0409427768f7cf1fdbb52d1372ac6c1bc917bf75292aea06a12e292523",
+    "data/raw/era5_hourly/corrected/NEM/2024-03.grib": "c3150699c0e361c02778d91916f153b42751903fc9fcc528a3eec4c2613921c0",
+    "data/raw/era5_hourly/corrected/TRANS1/2024-03.grib": "a40fd7957c2862229e91c46f8c69a0ac926e3e87665e3de5ea46476c0ab4d205",
+    "data/raw/era5_hourly/corrected/TRANS1/2024-04.grib": "e8c95efb681001ae08b43e5338cf1206e4b8a90d51a475d454fa33a1288dc2ab",
+    "data/raw/era5_hourly/corrected/TRANS1/2024-05.grib": "e82aa365333034aabd17e3f9046b9042741f1a0749913190b04481a5c971a8ba",
+    "data/raw/era5_hourly/corrected/SWM/2024-05.grib": "b952b1151bfbb53dbee53610efd81bd208c30f1b8cf6cd1a4bd200f0b1f51d72",
+    "data/raw/era5_hourly/corrected/SWM/2024-06.grib": "eecc514b406ea5dc850b16034592f8abe54b479df61f64de5602c1067415542c",
+    "data/raw/era5_hourly/corrected/SWM/2024-07.grib": "20d7222189218029ed530546c40a8e02df4cfd78595077ecf53e13974dd25402",
+    "data/raw/era5_hourly/corrected/SWM/2024-08.grib": "168aa4fcca68dd7da4794d4ede7fa6aa3006552f9d7c9700c25e34669173fd7f",
+    "data/raw/era5_hourly/corrected/SWM/2024-09.grib": "ebb888cebc3e069c0a663b3e1d775156640b2ce0e988b5f8ca2fd6606ea4e930",
+    "data/raw/era5_hourly/corrected/TRANS2/2024-09.grib": "8aa187ee95b0cdcdda375fc15bfc68fda3d823321158c87abd0fe19ceece1284",
+    "data/raw/era5_hourly/corrected/TRANS2/2024-10.grib": "6f88ee49b72958d0f3f38613e2148c38196ddeefba6d89fd50802303ded9251a",
+    "data/raw/era5_hourly/corrected/TRANS2/2024-11.grib": "2d6b35607a79c2c782259c97a55ef07eeeea918cf9822ba916ec82eaaff649d6"
+  },
+  "output_sha256": "5d32875412e2c7604f12f3aa932b5cbe52a69033dec7e3a7e45edb4b9e27ace1",
+  "days": 360,
+  "method": "mean_UTC_day(hypot(hourly_u10,hourly_v10))",
+  "numpy": "2.5.5",
+  "xarray": "2026.12.0"
+}

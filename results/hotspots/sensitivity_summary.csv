@@ -1,0 +1,4 @@
+comparison,common_testable_cells,both_hot,either_hot,jaccard
+primary_vs_20km,10739,1313,2549,0.5151039623381718
+primary_vs_30km,10739,1286,2806,0.45830363506771205
+primary_vs_regional_reference,10739,614,2138,0.2871842843779233

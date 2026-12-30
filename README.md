@@ -6,6 +6,21 @@ This repository builds Malaysia methane concentration maps from authoritative so
 
 A verified local run preserved every observed cell, reproduced its model exactly on a clean refit, and retained identical checksums for all 364 rasters on an unchanged-input rerun. Predictive skill was modest and transfer to an unseen southwest-monsoon season was weak. Reproducibility and prediction quality are both documented in the [verified run report](reviews/daily_workflow_verified_run.md).
 
+**Published maps and analyses:** browse the [results gallery](results/README.md)
+and [interpretation report](results/REPORT.md) for the full-period methane map,
+daily uncertainty, hotspot agreement/sensitivity and weather/land-cover associations.
+The hotspot extension uses hourly-derived scalar wind speed for its factor checks.
+
+![Full-period methane reconstruction](results/study_period/malaysia_study_period_mean.png)
+
+![Hotspot agreement](results/hotspots/hotspot_agreement.png)
+
+At the primary 10 km neighbourhood, Gi* and Local Moran's I jointly identify
+1,323 cells (12.31% of mapped land area), with 99.03% hotspot-set overlap.
+Results are sensitive to neighbourhood scale, geographic reference and correction
+for multiple tests. These are concentration clusters on a predominantly reconstructed
+surface; factor associations are exploratory rather than causal attribution.
+
 ## Contents
 
 - [Study definition and workflow](#study-definition-and-workflow)
@@ -17,6 +32,7 @@ A verified local run preserved every observed cell, reproduced its model exactly
 - [Outputs and interpretation](#outputs-and-interpretation)
 - [Validation and reproducibility](#validation-and-reproducibility)
 - [Compare with other results](#compare-with-other-results)
+- [Hotspots and factor associations](#hotspots-and-factor-associations)
 - [Troubleshooting](#troubleshooting)
 - [Repository organisation](#repository-organisation)
 - [Scientific limitations](#scientific-limitations)
@@ -200,6 +216,15 @@ make daily-pipeline
 
 ## How the analysis works
 
+For one map covering the entire configured study period, run `make study-period-map`
+after completing the daily pipeline. This averages all 360 daily reconstructions
+with equal day weights and exports a GeoTIFF, PNG/PDF, observational-support map,
+and a paired concentration/daily-uncertainty figure. The uncertainty panel shows
+average daily P5–P95 interval width on predicted days, not an interval for the period mean.
+It retains the daily model's temporal limitations; full-period accuracy has not
+been independently established. See [STUDY_PERIOD.md](STUDY_PERIOD.md) for weighting,
+coverage, validation scope and output paths.
+
 1. **Daily methane:** source observations are assigned directly to the fixed grid; multiple valid pixels in a cell/day are averaged and counted. Observed methane is not interpolated before fitting.
 2. **Daily weather:** seven ERA5 fields use daily means; precipitation uses a daily sum. Interval-ending precipitation timestamps are shifted back one hour for date grouping. Expected hourly counts, units and requested intervals are checked. Native daily ERA5 is interpolated bilinearly to the analysis grid once.
 3. **Fractional land cover:** each product supplies seven known fractions: forest, shrub/grass, wetland, cropland, urban, barren and water. The daily workflow retains an unmapped remainder explicitly instead of redistributing it. Water is the omitted compositional reference; constant/unusable predictors are removed within each training partition.
@@ -233,7 +258,10 @@ Daily GeoTIFF bands contain filled methane, observed methane, P5/P50/P95, predic
 
 Prediction intervals are missing on observed cells; model uncertainty is not substituted for measurement uncertainty. Seasonal files include observed/predicted/contributing-day counts and observed-day fraction. Mean daily P95–P5 width summarises daily uncertainty; **it is not an interval for the seasonal mean**.
 
-Generated data, models and figures are excluded from Git. Commands create them locally; the published [run report](reviews/daily_workflow_verified_run.md) is a compact reference rather than a bundled result archive.
+Generated working data, models and figures under `data/` and `outputs/` are excluded
+from Git. A reviewed, compact [results snapshot](results/README.md) is intentionally
+tracked under `results/`, including the full-period and hotspot maps, selected
+GeoTIFFs, diagnostics and checksums. Raw acquisitions remain local.
 
 ## Validation and reproducibility
 
@@ -280,6 +308,33 @@ The comparator checks units, dates, band names and grid compatibility. It report
 
 The historical `make reproduce-supplied` command remains available, but **overwrites `data/interim/tropomi_csv/` with workbook imports**. Do not use it in a source-based working directory without preserving the authoritative CSVs. The daily route rejects those imports because they lack source-granule identifiers. TIDBRepo is also an optional processed comparison source, rather than the primary acquisition source.
 
+## Hotspots and factor associations
+
+After `make daily-pipeline`, generate the full-period map and optional hotspot analysis:
+
+```bash
+make study-period-map
+make setup-hotspots PYTHON=python3.13
+make hotspots PYTHON=.venv/bin/python
+make check-hotspots
+make validate-hotspots
+```
+
+The separate `.venv-hotspot` environment uses the tested spatial-statistics
+versions in `requirements-hotspots-lock.txt`. Hourly wind-speed processing uses
+the main acquisition environment; no new source data are downloaded.
+
+The extension applies Gi* and Local Moran's I, 9,999 two-sided conditional
+permutations, multiple-testing corrections, neighbourhood/reference sensitivity,
+and area-weighted agreement summaries. It assesses weather and fractional land
+cover through map contrasts and measured-methane checks with spatial resampling.
+Wind speed is computed at each hour before daily averaging. See [HOTSPOTS.md](HOTSPOTS.md)
+for statistical definitions, assumptions, output codes and interpretation limits.
+
+`make export-results PYTHON=.venv/bin/python` refreshes the local publication
+snapshot after validation; it does not commit or push. Update the interpretation
+report when inputs or results change and review the snapshot before publication.
+
 ## Troubleshooting
 
 | Symptom | Next step |
@@ -314,6 +369,8 @@ data/interim/               derived tables and ERA5; excluded from Git
 data/processed/             derived rasters; excluded from Git
 outputs/provenance/         small versioned source/checksum manifests
 outputs/daily/              generated diagnostics and runtime provenance
+outputs/hotspots/           generated local statistics, associations and provenance
+results/                    reviewed maps, GeoTIFFs, tables and interpretation for GitHub
 reviews/                    published run summary; private correspondence excluded
 ```
 

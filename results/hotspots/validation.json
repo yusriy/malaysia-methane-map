@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "checked_cells": 10743,
+  "checks": [
+    "input/code/output SHA-256",
+    "settings",
+    "cell alignment",
+    "BH/BY corrections",
+    "classifications",
+    "area/count summaries",
+    "radius/reference sensitivity",
+    "connected-component membership"
+  ]
+}

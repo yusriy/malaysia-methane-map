@@ -1,0 +1,7 @@
+{
+  "observed_locations_tested": 2050,
+  "locations_without_neighbors": 102,
+  "Moran_I": 0.41582042018119303,
+  "expected_I": -0.0004880429477794046,
+  "two_sided_permutation_p": 0.0001
+}
